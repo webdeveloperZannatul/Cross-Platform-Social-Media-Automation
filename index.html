@@ -1,0 +1,2341 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SocialFlow Pro — Cross-Platform Social Media Automation</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        primary: { DEFAULT: '#2563EB', light: '#3B82F6', dark: '#1D4ED8', 50: '#EFF6FF' },
+        secondary: { DEFAULT: '#06B6D4', light: '#22D3EE', dark: '#0891B2' },
+        accent: { DEFAULT: '#8B5CF6', light: '#A78BFA', dark: '#7C3AED' },
+        success: { DEFAULT: '#10B981', light: '#34D399', dark: '#059669' },
+        warning: { DEFAULT: '#F59E0B', light: '#FBBF24' },
+        danger: { DEFAULT: '#EF4444', light: '#F87171' },
+        surface: { dark: '#0F172A', 'dark-2': '#1E293B', 'dark-3': '#334155', light: '#F8FAFC', 'light-2': '#F1F5F9', 'light-3': '#E2E8F0' }
+      },
+      fontFamily: {
+        display: ['Space Grotesk', 'sans-serif'],
+        body: ['DM Sans', 'sans-serif']
+      }
+    }
+  }
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --glass-bg: rgba(255,255,255,0.06);
+    --glass-border: rgba(255,255,255,0.1);
+    --glass-shadow: 0 8px 32px rgba(0,0,0,0.2);
+  }
+  html.light {
+    --glass-bg: rgba(255,255,255,0.7);
+    --glass-border: rgba(0,0,0,0.08);
+    --glass-shadow: 0 8px 32px rgba(0,0,0,0.08);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'DM Sans', sans-serif; overflow-x: hidden; }
+  h1,h2,h3,h4,h5,h6 { font-family: 'Space Grotesk', sans-serif; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  .dark ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+  html.light ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 3px; }
+
+  /* Glassmorphism */
+  .glass { background: var(--glass-bg); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow); }
+
+  /* Animations */
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+  @keyframes float-delayed { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  @keyframes fade-up { from { opacity:0; transform:translateY(30px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes fade-in { from { opacity:0; } to { opacity:1; } }
+  @keyframes slide-in-right { from { opacity:0; transform:translateX(20px); } to { opacity:1; transform:translateX(0); } }
+  @keyframes slide-in-left { from { opacity:0; transform:translateX(-20px); } to { opacity:1; transform:translateX(0); } }
+  @keyframes pulse-ring { 0% { transform: scale(0.8); opacity:1; } 100% { transform: scale(2); opacity:0; } }
+  @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+  @keyframes counter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes hero-glow { 0%,100% { opacity:0.4; transform:scale(1); } 50% { opacity:0.7; transform:scale(1.05); } }
+  @keyframes toast-in { from { transform: translateX(100%); opacity:0; } to { transform: translateX(0); opacity:1; } }
+  @keyframes toast-out { from { transform: translateX(0); opacity:1; } to { transform: translateX(100%); opacity:0; } }
+  @keyframes spin-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  .animate-float { animation: float 6s ease-in-out infinite; }
+  .animate-float-delayed { animation: float-delayed 5s ease-in-out infinite 1s; }
+  .animate-fade-up { animation: fade-up 0.6s ease-out forwards; }
+  .animate-fade-in { animation: fade-in 0.4s ease-out forwards; }
+  .animate-slide-right { animation: slide-in-right 0.5s ease-out forwards; }
+  .animate-slide-left { animation: slide-in-left 0.5s ease-out forwards; }
+  .animate-hero-glow { animation: hero-glow 4s ease-in-out infinite; }
+  .animate-spin-slow { animation: spin-slow 20s linear infinite; }
+
+  .stagger-1 { animation-delay: 0.1s; opacity:0; }
+  .stagger-2 { animation-delay: 0.2s; opacity:0; }
+  .stagger-3 { animation-delay: 0.3s; opacity:0; }
+  .stagger-4 { animation-delay: 0.4s; opacity:0; }
+  .stagger-5 { animation-delay: 0.5s; opacity:0; }
+  .stagger-6 { animation-delay: 0.6s; opacity:0; }
+
+  /* Landing hero background */
+  .hero-mesh {
+    background:
+      radial-gradient(ellipse at 20% 50%, rgba(37,99,235,0.15) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 20%, rgba(139,92,246,0.12) 0%, transparent 50%),
+      radial-gradient(ellipse at 60% 80%, rgba(6,182,212,0.1) 0%, transparent 50%);
+  }
+  html.light .hero-mesh {
+    background:
+      radial-gradient(ellipse at 20% 50%, rgba(37,99,235,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 20%, rgba(139,92,246,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 60% 80%, rgba(6,182,212,0.05) 0%, transparent 50%);
+  }
+
+  /* Platform colors */
+  .platform-facebook { color: #1877F2; }
+  .platform-instagram { color: #E4405F; }
+  .platform-twitter { color: #1DA1F2; }
+  .platform-tiktok { color: #000000; }
+  html.dark .platform-tiktok { color: #FFFFFF; }
+  .platform-youtube { color: #FF0000; }
+  .platform-linkedin { color: #0A66C2; }
+  .platform-pinterest { color: #E60023; }
+  .platform-threads { color: #FFFFFF; }
+  html.light .platform-threads { color: #000000; }
+
+  .bg-platform-facebook { background: #1877F2; }
+  .bg-platform-instagram { background: linear-gradient(45deg, #F58529, #DD2A7B, #8134AF, #515BD4); }
+  .bg-platform-twitter { background: #1DA1F2; }
+  .bg-platform-tiktok { background: #000000; }
+  html.dark .bg-platform-tiktok { background: #FFFFFF; color: #000; }
+  .bg-platform-youtube { background: #FF0000; }
+
+  /* Status badges */
+  .status-draft { background: #64748B20; color: #94A3B8; }
+  .status-approved { background: #2563EB20; color: #3B82F6; }
+  .status-scheduled { background: #F59E0B20; color: #FBBF24; }
+  .status-published { background: #10B98120; color: #34D399; }
+  .status-failed { background: #EF444420; color: #F87171; }
+
+  /* Sidebar active indicator */
+  .nav-active { position: relative; }
+  .nav-active::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 50%;
+    transform: translateY(-50%);
+    width: 3px; height: 24px;
+    background: #2563EB;
+    border-radius: 0 4px 4px 0;
+  }
+
+  /* Calendar slot hover */
+  .cal-slot:hover { background: rgba(37,99,235,0.06); }
+  html.dark .cal-slot:hover { background: rgba(37,99,235,0.1); }
+
+  /* Post card drag */
+  .post-card-draggable { cursor: grab; }
+  .post-card-draggable:active { cursor: grabbing; opacity: 0.8; transform: scale(0.98); }
+
+  /* Toast */
+  .toast-enter { animation: toast-in 0.3s ease-out; }
+  .toast-exit { animation: toast-out 0.3s ease-in forwards; }
+
+  /* View transitions */
+  .view-panel { display: none; }
+  .view-panel.active { display: block; animation: fade-up 0.35s ease-out; }
+
+  /* Modal backdrop */
+  .modal-backdrop { background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); }
+  html.light .modal-backdrop { background: rgba(0,0,0,0.2); }
+
+  /* Focus visible */
+  *:focus-visible { outline: 2px solid #2563EB; outline-offset: 2px; border-radius: 4px; }
+
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  }
+
+  /* Responsive sidebar */
+  @media (max-width: 1023px) {
+    #sidebar { transform: translateX(-100%); position: fixed; z-index: 50; }
+    #sidebar.open { transform: translateX(0); }
+    #sidebar-overlay { display: none; }
+    #sidebar-overlay.active { display: block; }
+  }
+</style>
+</head>
+<body class="dark:bg-surface-dark bg-surface-light dark:text-gray-100 text-gray-900 transition-colors duration-300">
+
+<!-- ============ LANDING PAGE ============ -->
+<div id="landing-page">
+  <!-- Landing Header -->
+  <header class="fixed top-0 left-0 right-0 z-40 transition-all duration-300" id="landing-header">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 lg:h-20">
+        <a href="#" class="flex items-center gap-2.5" onclick="event.preventDefault()">
+          <div class="w-9 h-9 rounded-lg bg-primary flex items-center justify-center">
+            <i class="fa-solid fa-bolt text-white text-sm"></i>
+          </div>
+          <span class="font-display font-bold text-xl">SocialFlow<span class="text-primary">Pro</span></span>
+        </a>
+        <nav class="hidden lg:flex items-center gap-8">
+          <a href="#features" class="text-sm font-medium opacity-70 hover:opacity-100 transition-opacity">Features</a>
+          <a href="#platforms" class="text-sm font-medium opacity-70 hover:opacity-100 transition-opacity">Platforms</a>
+          <a href="#pricing" class="text-sm font-medium opacity-70 hover:opacity-100 transition-opacity">Pricing</a>
+          <a href="#" class="text-sm font-medium opacity-70 hover:opacity-100 transition-opacity" onclick="event.preventDefault()">Docs</a>
+        </nav>
+        <div class="flex items-center gap-3">
+          <button onclick="showDashboard()" class="hidden sm:inline-flex text-sm font-medium px-4 py-2 rounded-lg hover:bg-white/5 transition-colors">Sign In</button>
+          <button onclick="showDashboard()" class="text-sm font-semibold px-5 py-2.5 rounded-lg bg-primary text-white hover:bg-primary-dark transition-colors shadow-lg shadow-primary/25">Start Free Trial</button>
+          <button class="lg:hidden p-2" onclick="toggleMobileMenu()" aria-label="Menu">
+            <i class="fa-solid fa-bars text-lg"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="relative min-h-screen flex items-center pt-20 hero-mesh overflow-hidden">
+    <!-- Decorative elements -->
+    <div class="absolute top-1/4 left-10 w-72 h-72 bg-primary/10 rounded-full blur-3xl animate-hero-glow"></div>
+    <div class="absolute bottom-1/4 right-10 w-96 h-96 bg-accent/8 rounded-full blur-3xl animate-hero-glow" style="animation-delay:2s"></div>
+    <div class="absolute top-20 right-1/4 w-3 h-3 bg-secondary rounded-full animate-float opacity-60"></div>
+    <div class="absolute bottom-32 left-1/4 w-2 h-2 bg-accent rounded-full animate-float-delayed opacity-50"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full py-12 lg:py-0">
+      <div class="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+        <!-- Hero Text -->
+        <div>
+          <div class="animate-fade-up stagger-1">
+            <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold glass mb-6">
+              <span class="w-1.5 h-1.5 bg-success rounded-full animate-pulse"></span>
+              Now supporting 6 major platforms
+            </span>
+          </div>
+          <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight animate-fade-up stagger-2">
+            Manage Every Social Platform From
+            <span class="bg-gradient-to-r from-primary via-accent to-secondary bg-clip-text text-transparent"> One Dashboard</span>
+          </h1>
+          <p class="mt-6 text-lg opacity-60 leading-relaxed max-w-xl animate-fade-up stagger-3">
+            Automate publishing, track engagement, and grow audiences across multiple platforms with one powerful solution.
+          </p>
+          <div class="flex flex-wrap gap-4 mt-8 animate-fade-up stagger-4">
+            <button onclick="showDashboard()" class="px-7 py-3.5 rounded-xl bg-primary text-white font-semibold hover:bg-primary-dark transition-all shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/30 hover:-translate-y-0.5">
+              Start Free Trial
+              <i class="fa-solid fa-arrow-right ml-2 text-sm"></i>
+            </button>
+            <button onclick="showDashboard()" class="px-7 py-3.5 rounded-xl glass font-semibold hover:bg-white/10 transition-all">
+              <i class="fa-solid fa-play mr-2 text-xs"></i>
+              Book Demo
+            </button>
+          </div>
+          <div class="flex items-center gap-6 mt-10 animate-fade-up stagger-5">
+            <div class="flex -space-x-2">
+              <img src="https://picsum.photos/seed/user1/40/40.jpg" class="w-9 h-9 rounded-full border-2 border-surface-dark" alt="User">
+              <img src="https://picsum.photos/seed/user2/40/40.jpg" class="w-9 h-9 rounded-full border-2 border-surface-dark" alt="User">
+              <img src="https://picsum.photos/seed/user3/40/40.jpg" class="w-9 h-9 rounded-full border-2 border-surface-dark" alt="User">
+              <img src="https://picsum.photos/seed/user4/40/40.jpg" class="w-9 h-9 rounded-full border-2 border-surface-dark" alt="User">
+              <div class="w-9 h-9 rounded-full border-2 border-surface-dark bg-primary flex items-center justify-center text-white text-xs font-bold">+2k</div>
+            </div>
+            <div>
+              <div class="flex items-center gap-1 text-warning">
+                <i class="fa-solid fa-star text-xs"></i><i class="fa-solid fa-star text-xs"></i><i class="fa-solid fa-star text-xs"></i><i class="fa-solid fa-star text-xs"></i><i class="fa-solid fa-star-half-stroke text-xs"></i>
+              </div>
+              <p class="text-xs opacity-50 mt-0.5">Trusted by 2,000+ teams</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hero Visual - Dashboard Preview -->
+        <div class="relative animate-fade-up stagger-5">
+          <div class="relative z-10 glass rounded-2xl p-5 lg:p-6">
+            <!-- Mini dashboard header -->
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2">
+                <div class="w-3 h-3 rounded-full bg-danger/80"></div>
+                <div class="w-3 h-3 rounded-full bg-warning/80"></div>
+                <div class="w-3 h-3 rounded-full bg-success/80"></div>
+              </div>
+              <div class="text-xs opacity-40 font-mono">dashboard.socialflow.pro</div>
+            </div>
+            <!-- Mini stats row -->
+            <div class="grid grid-cols-3 gap-3 mb-4">
+              <div class="rounded-xl bg-primary/10 p-3">
+                <div class="text-xs opacity-50">Reach</div>
+                <div class="font-display font-bold text-lg text-primary">258K</div>
+                <div class="text-xs text-success"><i class="fa-solid fa-arrow-up text-[10px]"></i> 12.4%</div>
+              </div>
+              <div class="rounded-xl bg-accent/10 p-3">
+                <div class="text-xs opacity-50">Engagement</div>
+                <div class="font-display font-bold text-lg text-accent">8.7%</div>
+                <div class="text-xs text-success"><i class="fa-solid fa-arrow-up text-[10px]"></i> 3.2%</div>
+              </div>
+              <div class="rounded-xl bg-secondary/10 p-3">
+                <div class="text-xs opacity-50">Followers</div>
+                <div class="font-display font-bold text-lg text-secondary">74.2K</div>
+                <div class="text-xs text-success"><i class="fa-solid fa-arrow-up text-[10px]"></i> 5.8%</div>
+              </div>
+            </div>
+            <!-- Mini chart -->
+            <div class="rounded-xl bg-white/5 dark:bg-white/5 p-3 mb-4">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-medium">Engagement Trend</span>
+                <span class="text-xs opacity-40">Last 7 days</span>
+              </div>
+              <svg viewBox="0 0 300 60" class="w-full h-12">
+                <defs>
+                  <linearGradient id="heroGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#2563EB" stop-opacity="0.3"/>
+                    <stop offset="100%" stop-color="#2563EB" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+                <path d="M0,45 L50,35 L100,40 L150,20 L200,25 L250,10 L300,15 L300,60 L0,60 Z" fill="url(#heroGrad)"/>
+                <polyline points="0,45 50,35 100,40 150,20 200,25 250,10 300,15" fill="none" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="250" cy="10" r="4" fill="#2563EB" stroke="white" stroke-width="2"/>
+              </svg>
+            </div>
+            <!-- Mini platform row -->
+            <div class="flex items-center gap-2">
+              <div class="flex-1 rounded-lg bg-white/5 p-2 flex items-center gap-2">
+                <i class="fa-brands fa-facebook text-blue-400 text-sm"></i>
+                <div><div class="text-[10px] opacity-40">Facebook</div><div class="text-xs font-semibold">12.4K reach</div></div>
+              </div>
+              <div class="flex-1 rounded-lg bg-white/5 p-2 flex items-center gap-2">
+                <i class="fa-brands fa-instagram text-pink-400 text-sm"></i>
+                <div><div class="text-[10px] opacity-40">Instagram</div><div class="text-xs font-semibold">28.9K reach</div></div>
+              </div>
+              <div class="flex-1 rounded-lg bg-white/5 p-2 flex items-center gap-2">
+                <i class="fa-brands fa-x-twitter text-sm"></i>
+                <div><div class="text-[10px] opacity-40">X</div><div class="text-xs font-semibold">8.2K reach</div></div>
+              </div>
+            </div>
+          </div>
+          <!-- Floating cards -->
+          <div class="absolute -top-4 -right-4 glass rounded-xl p-3 animate-float z-20">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-lg bg-success/20 flex items-center justify-center"><i class="fa-solid fa-check text-success text-xs"></i></div>
+              <div><div class="text-xs font-semibold">Post Published</div><div class="text-[10px] opacity-40">2 seconds ago</div></div>
+            </div>
+          </div>
+          <div class="absolute -bottom-3 -left-4 glass rounded-xl p-3 animate-float-delayed z-20">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-lg bg-accent/20 flex items-center justify-center"><i class="fa-solid fa-calendar-check text-accent text-xs"></i></div>
+              <div><div class="text-xs font-semibold">5 Scheduled</div><div class="text-[10px] opacity-40">Next in 2 hours</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section id="features" class="py-24 lg:py-32 relative">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-16">
+        <span class="text-primary text-sm font-semibold tracking-wider uppercase">Features</span>
+        <h2 class="font-display text-3xl lg:text-5xl font-bold mt-3">Everything You Need to Dominate Social</h2>
+        <p class="mt-4 opacity-60 text-lg">From scheduling to analytics, SocialFlow Pro handles the complexity so you can focus on creating content that matters.</p>
+      </div>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="glass rounded-2xl p-6 hover:-translate-y-1 transition-transform duration-300 group">
+          <div class="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors"><i class="fa-solid fa-paper-plane text-primary text-lg"></i></div>
+          <h3 class="font-display font-semibold text-lg mb-2">Cross-Platform Publishing</h3>
+          <p class="text-sm opacity-60 leading-relaxed">Publish to Facebook, Instagram, X, TikTok, and YouTube simultaneously with platform-specific optimizations.</p>
+        </div>
+        <div class="glass rounded-2xl p-6 hover:-translate-y-1 transition-transform duration-300 group">
+          <div class="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center mb-4 group-hover:bg-accent/20 transition-colors"><i class="fa-solid fa-calendar-days text-accent text-lg"></i></div>
+          <h3 class="font-display font-semibold text-lg mb-2">Smart Scheduling</h3>
+          <p class="text-sm opacity-60 leading-relaxed">Drag-and-drop calendar with AI-powered best-time recommendations and bulk scheduling capabilities.</p>
+        </div>
+        <div class="glass rounded-2xl p-6 hover:-translate-y-1 transition-transform duration-300 group">
+          <div class="w-12 h-12 rounded-xl bg-secondary/10 flex items-center justify-center mb-4 group-hover:bg-secondary/20 transition-colors"><i class="fa-solid fa-chart-line text-secondary text-lg"></i></div>
+          <h3 class="font-display font-semibold text-lg mb-2">Advanced Analytics</h3>
+          <p class="text-sm opacity-60 leading-relaxed">Real-time dashboards tracking reach, engagement, follower growth, and CTR across all platforms.</p>
+        </div>
+        <div class="glass rounded-2xl p-6 hover:-translate-y-1 transition-transform duration-300 group">
+          <div class="w-12 h-12 rounded-xl bg-success/10 flex items-center justify-center mb-4 group-hover:bg-success/20 transition-colors"><i class="fa-solid fa-users-gear text-success text-lg"></i></div>
+          <h3 class="font-display font-semibold text-lg mb-2">Team Collaboration</h3>
+          <p class="text-sm opacity-60 leading-relaxed">Content approval workflows with role-based access, review stages, and audit trails for enterprise teams.</p>
+        </div>
+        <div class="glass rounded-2xl p-6 hover:-translate-y-1 transition-transform duration-300 group">
+          <div class="w-12 h-12 rounded-xl bg-warning/10 flex items-center justify-center mb-4 group-hover:bg-warning/20 transition-colors"><i class="fa-solid fa-bullhorn text-warning text-lg"></i></div>
+          <h3 class="font-display font-semibold text-lg mb-2">Campaign Management</h3>
+          <p class="text-sm opacity-60 leading-relaxed">Organize content into campaigns, track performance against goals, and optimize in real-time.</p>
+        </div>
+        <div class="glass rounded-2xl p-6 hover:-translate-y-1 transition-transform duration-300 group">
+          <div class="w-12 h-12 rounded-xl bg-danger/10 flex items-center justify-center mb-4 group-hover:bg-danger/20 transition-colors"><i class="fa-solid fa-file-export text-danger text-lg"></i></div>
+          <h3 class="font-display font-semibold text-lg mb-2">Report Generator</h3>
+          <p class="text-sm opacity-60 leading-relaxed">Export professional reports in PDF and CSV formats with custom date ranges and metric selection.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Platforms Section -->
+  <section id="platforms" class="py-24 lg:py-32 relative">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="glass rounded-3xl p-8 lg:p-16 relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl"></div>
+        <div class="relative z-10">
+          <div class="text-center max-w-2xl mx-auto mb-12">
+            <span class="text-secondary text-sm font-semibold tracking-wider uppercase">Integrations</span>
+            <h2 class="font-display text-3xl lg:text-5xl font-bold mt-3">Connect Every Platform in Minutes</h2>
+            <p class="mt-4 opacity-60 text-lg">OAuth 2.0 secure connections with token monitoring and automatic refresh.</p>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-6">
+            <div class="flex flex-col items-center gap-3 p-4 rounded-2xl hover:bg-white/5 transition-colors cursor-pointer group">
+              <div class="w-16 h-16 rounded-2xl bg-blue-500/10 flex items-center justify-center group-hover:scale-110 transition-transform"><i class="fa-brands fa-facebook text-blue-500 text-2xl"></i></div>
+              <span class="text-sm font-medium">Facebook</span>
+              <span class="text-[10px] text-success font-medium">Connected</span>
+            </div>
+            <div class="flex flex-col items-center gap-3 p-4 rounded-2xl hover:bg-white/5 transition-colors cursor-pointer group">
+              <div class="w-16 h-16 rounded-2xl bg-pink-500/10 flex items-center justify-center group-hover:scale-110 transition-transform"><i class="fa-brands fa-instagram text-pink-500 text-2xl"></i></div>
+              <span class="text-sm font-medium">Instagram</span>
+              <span class="text-[10px] text-success font-medium">Connected</span>
+            </div>
+            <div class="flex flex-col items-center gap-3 p-4 rounded-2xl hover:bg-white/5 transition-colors cursor-pointer group">
+              <div class="w-16 h-16 rounded-2xl bg-gray-400/10 flex items-center justify-center group-hover:scale-110 transition-transform"><i class="fa-brands fa-x-twitter text-2xl"></i></div>
+              <span class="text-sm font-medium">X (Twitter)</span>
+              <span class="text-[10px] text-success font-medium">Connected</span>
+            </div>
+            <div class="flex flex-col items-center gap-3 p-4 rounded-2xl hover:bg-white/5 transition-colors cursor-pointer group">
+              <div class="w-16 h-16 rounded-2xl bg-white/10 flex items-center justify-center group-hover:scale-110 transition-transform"><i class="fa-brands fa-tiktok text-2xl"></i></div>
+              <span class="text-sm font-medium">TikTok</span>
+              <span class="text-[10px] text-warning font-medium">Reconnect</span>
+            </div>
+            <div class="flex flex-col items-center gap-3 p-4 rounded-2xl hover:bg-white/5 transition-colors cursor-pointer group">
+              <div class="w-16 h-16 rounded-2xl bg-red-500/10 flex items-center justify-center group-hover:scale-110 transition-transform"><i class="fa-brands fa-youtube text-red-500 text-2xl"></i></div>
+              <span class="text-sm font-medium">YouTube</span>
+              <span class="text-[10px] text-success font-medium">Connected</span>
+            </div>
+            <div class="flex flex-col items-center gap-3 p-4 rounded-2xl hover:bg-white/5 transition-colors cursor-pointer group">
+              <div class="w-16 h-16 rounded-2xl bg-blue-600/10 flex items-center justify-center group-hover:scale-110 transition-transform border-2 border-dashed border-white/20"><i class="fa-solid fa-plus text-xl opacity-40"></i></div>
+              <span class="text-sm font-medium opacity-40">More Soon</span>
+              <span class="text-[10px] opacity-30 font-medium">LinkedIn, Pinterest</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats Section -->
+  <section class="py-24 lg:py-32">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-8">
+        <div class="text-center">
+          <div class="font-display text-4xl lg:text-5xl font-bold text-primary" data-count="258000">258K</div>
+          <p class="mt-2 opacity-50">Posts Published Monthly</p>
+        </div>
+        <div class="text-center">
+          <div class="font-display text-4xl lg:text-5xl font-bold text-accent" data-count="2000">2,000+</div>
+          <p class="mt-2 opacity-50">Active Teams</p>
+        </div>
+        <div class="text-center">
+          <div class="font-display text-4xl lg:text-5xl font-bold text-secondary" data-count="99.9">99.9%</div>
+          <p class="mt-2 opacity-50">Uptime SLA</p>
+        </div>
+        <div class="text-center">
+          <div class="font-display text-4xl lg:text-5xl font-bold text-success" data-count="6">6</div>
+          <p class="mt-2 opacity-50">Platform Integrations</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing Section -->
+  <section id="pricing" class="py-24 lg:py-32 relative">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-16">
+        <span class="text-accent text-sm font-semibold tracking-wider uppercase">Pricing</span>
+        <h2 class="font-display text-3xl lg:text-5xl font-bold mt-3">Simple, Transparent Pricing</h2>
+        <p class="mt-4 opacity-60 text-lg">Start free, scale as you grow. No hidden fees.</p>
+      </div>
+      <div class="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+        <!-- Starter -->
+        <div class="glass rounded-2xl p-6 lg:p-8">
+          <h3 class="font-display font-semibold text-lg">Starter</h3>
+          <p class="text-sm opacity-50 mt-1">For individuals and small teams</p>
+          <div class="mt-6"><span class="font-display text-4xl font-bold">$0</span><span class="opacity-40">/mo</span></div>
+          <ul class="mt-6 space-y-3">
+            <li class="flex items-center gap-2 text-sm"><i class="fa-solid fa-check text-success text-xs"></i> 3 social accounts</li>
+            <li class="flex items-center gap-2 text-sm"><i class="fa-solid fa-check text-success text-xs"></i> 50 scheduled posts/mo</li>
+            <li class="flex items-center gap-2 text-sm"><i class="fa-solid fa-check text-success text-xs"></i> Basic analytics</li>
+            <li class="flex items-center gap-2 text-sm"><i class="fa-solid fa-check text-success text-xs"></i> CSV export</li>
+          </ul>
+          <button onclick="showDashboard()" class="w-full mt-8 py-3 rounded-xl border border-white/10 font-semibold text-sm hover:bg-white/5 transition-colors">Get Started</button>
+        </div>
+        <!-- Pro -->
+        <div class="relative glass rounded-2xl p-6 lg:p-8 border-primary/50 ring-2 ring-primary/20">
+          <div class="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 bg-primary text-white text-xs font-bold rounded-full">Most Popular</div>
+          <h3 class="font-display font-semibold text-lg">Professional</h3>
+          <p class="text-sm opacity-50 mt-1">For growing businesses</p>
+          <div class="mt-6"><span class="font-display text-4xl font-bold">$49</span><span class="opacity-40">/mo</span></div>
+          <ul class="mt-6 space-y-3">
+            <li class="flex items-center gap-2 text-sm"><i class="fa-solid fa-check text-success text-xs"></i> 15 social accounts</li>
+            <li class="flex items-center gap-2 text-sm"><i class="fa-solid fa-check text-success text-xs"></i> Unlimited scheduled posts</li>
+            <li class="flex items-center gap-2 text-sm"><i class="fa-solid fa-check text-success text-xs"></i> Advanced analytics</li>
+            <li class="flex items-center gap-2 text-sm"><i class="fa-solid fa-check text-success text-xs"></i> PDF & CSV export</li>
+            <li class="flex items-center gap-2 text-sm"><i class="fa-solid fa-check text-success text-xs"></i> Team collaboration (5)</li>
+            <li class="flex items-center gap-2 text-sm"><i class="fa-solid fa-check text-success text-xs"></i> Campaign management</li>
+          </ul>
+          <button onclick="showDashboard()" class="w-full mt-8 py-3 rounded-xl bg-primary text-white font-semibold text-sm hover:bg-primary-dark transition-colors shadow-lg shadow-primary/25">Start Free Trial</button>
+        </div>
+        <!-- Enterprise -->
+        <div class="glass rounded-2xl p-6 lg:p-8">
+          <h3 class="font-display font-semibold text-lg">Enterprise</h3>
+          <p class="text-sm opacity-50 mt-1">For large organizations</p>
+          <div class="mt-6"><span class="font-display text-4xl font-bold">$199</span><span class="opacity-40">/mo</span></div>
+          <ul class="mt-6 space-y-3">
+            <li class="flex items-center gap-2 text-sm"><i class="fa-solid fa-check text-success text-xs"></i> Unlimited accounts</li>
+            <li class="flex items-center gap-2 text-sm"><i class="fa-solid fa-check text-success text-xs"></i> Everything in Pro</li>
+            <li class="flex items-center gap-2 text-sm"><i class="fa-solid fa-check text-success text-xs"></i> Custom workflows</li>
+            <li class="flex items-center gap-2 text-sm"><i class="fa-solid fa-check text-success text-xs"></i> API access</li>
+            <li class="flex items-center gap-2 text-sm"><i class="fa-solid fa-check text-success text-xs"></i> Priority support</li>
+            <li class="flex items-center gap-2 text-sm"><i class="fa-solid fa-check text-success text-xs"></i> SSO & SAML</li>
+          </ul>
+          <button onclick="showDashboard()" class="w-full mt-8 py-3 rounded-xl border border-white/10 font-semibold text-sm hover:bg-white/5 transition-colors">Contact Sales</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="py-24 lg:py-32">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <div class="glass rounded-3xl p-12 lg:p-20 relative overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-br from-primary/10 via-transparent to-accent/10"></div>
+        <div class="relative z-10">
+          <h2 class="font-display text-3xl lg:text-5xl font-bold">Ready to Streamline Your Social Media?</h2>
+          <p class="mt-4 opacity-60 text-lg max-w-xl mx-auto">Join thousands of teams who save hours every week with SocialFlow Pro.</p>
+          <div class="flex flex-wrap justify-center gap-4 mt-8">
+            <button onclick="showDashboard()" class="px-8 py-4 rounded-xl bg-primary text-white font-semibold hover:bg-primary-dark transition-all shadow-lg shadow-primary/25">Start Your Free Trial</button>
+            <button onclick="showDashboard()" class="px-8 py-4 rounded-xl glass font-semibold hover:bg-white/10 transition-all">Talk to Sales</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t border-white/5 py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div>
+          <div class="flex items-center gap-2.5 mb-4">
+            <div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center"><i class="fa-solid fa-bolt text-white text-xs"></i></div>
+            <span class="font-display font-bold">SocialFlow<span class="text-primary">Pro</span></span>
+          </div>
+          <p class="text-sm opacity-40 leading-relaxed">The enterprise-grade social media automation platform for modern teams.</p>
+        </div>
+        <div>
+          <h4 class="font-display font-semibold mb-3 text-sm">Product</h4>
+          <ul class="space-y-2 text-sm opacity-50">
+            <li><a href="#" class="hover:opacity-100 transition-opacity" onclick="event.preventDefault()">Features</a></li>
+            <li><a href="#" class="hover:opacity-100 transition-opacity" onclick="event.preventDefault()">Pricing</a></li>
+            <li><a href="#" class="hover:opacity-100 transition-opacity" onclick="event.preventDefault()">Integrations</a></li>
+            <li><a href="#" class="hover:opacity-100 transition-opacity" onclick="event.preventDefault()">API Docs</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-display font-semibold mb-3 text-sm">Company</h4>
+          <ul class="space-y-2 text-sm opacity-50">
+            <li><a href="#" class="hover:opacity-100 transition-opacity" onclick="event.preventDefault()">About</a></li>
+            <li><a href="#" class="hover:opacity-100 transition-opacity" onclick="event.preventDefault()">Blog</a></li>
+            <li><a href="#" class="hover:opacity-100 transition-opacity" onclick="event.preventDefault()">Careers</a></li>
+            <li><a href="#" class="hover:opacity-100 transition-opacity" onclick="event.preventDefault()">Contact</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-display font-semibold mb-3 text-sm">Legal</h4>
+          <ul class="space-y-2 text-sm opacity-50">
+            <li><a href="#" class="hover:opacity-100 transition-opacity" onclick="event.preventDefault()">Privacy Policy</a></li>
+            <li><a href="#" class="hover:opacity-100 transition-opacity" onclick="event.preventDefault()">Terms of Service</a></li>
+            <li><a href="#" class="hover:opacity-100 transition-opacity" onclick="event.preventDefault()">Security</a></li>
+            <li><a href="#" class="hover:opacity-100 transition-opacity" onclick="event.preventDefault()">GDPR</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="border-t border-white/5 mt-8 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <p class="text-xs opacity-30">2026 SocialFlow Pro. All rights reserved.Developed by Zannatul.</p>
+        <div class="flex items-center gap-4">
+          <a href="#" class="opacity-30 hover:opacity-70 transition-opacity" onclick="event.preventDefault()" aria-label="Twitter"><i class="fa-brands fa-x-twitter"></i></a>
+          <a href="#" class="opacity-30 hover:opacity-70 transition-opacity" onclick="event.preventDefault()" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a>
+          <a href="#" class="opacity-30 hover:opacity-70 transition-opacity" onclick="event.preventDefault()" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
+        </div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ============ DASHBOARD ============ -->
+<div id="dashboard-page" class="hidden">
+  <!-- Sidebar Overlay (mobile) -->
+  <div id="sidebar-overlay" class="fixed inset-0 z-40 bg-black/50 lg:hidden" onclick="toggleSidebar()"></div>
+
+  <!-- Sidebar -->
+  <aside id="sidebar" class="fixed top-0 left-0 bottom-0 w-64 dark:bg-surface-dark-2 bg-white border-r dark:border-white/5 border-gray-200 z-50 flex flex-col transition-transform duration-300 lg:translate-x-0">
+    <!-- Sidebar Header -->
+    <div class="h-16 flex items-center justify-between px-5 border-b dark:border-white/5 border-gray-200 shrink-0">
+      <a href="#" class="flex items-center gap-2.5" onclick="event.preventDefault();showLanding()">
+        <div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center"><i class="fa-solid fa-bolt text-white text-xs"></i></div>
+        <span class="font-display font-bold text-sm">SocialFlow<span class="text-primary">Pro</span></span>
+      </a>
+      <button class="lg:hidden p-1" onclick="toggleSidebar()" aria-label="Close sidebar"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <!-- Nav -->
+    <nav class="flex-1 overflow-y-auto py-4 px-3" role="navigation" aria-label="Main navigation">
+      <div class="space-y-1">
+        <button onclick="switchView('overview')" data-nav="overview" class="nav-item nav-active w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-primary/10 hover:text-primary">
+          <i class="fa-solid fa-grid-2 w-5 text-center text-xs"></i> Overview
+        </button>
+        <button onclick="switchView('calendar')" data-nav="calendar" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-primary/10 hover:text-primary">
+          <i class="fa-solid fa-calendar-days w-5 text-center text-xs"></i> Calendar
+        </button>
+        <button onclick="switchView('posts')" data-nav="posts" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-primary/10 hover:text-primary">
+          <i class="fa-solid fa-pen-to-square w-5 text-center text-xs"></i> Posts
+        </button>
+        <button onclick="switchView('library')" data-nav="library" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-primary/10 hover:text-primary">
+          <i class="fa-solid fa-photo-film w-5 text-center text-xs"></i> Content Library
+        </button>
+        <button onclick="switchView('campaigns')" data-nav="campaigns" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-primary/10 hover:text-primary">
+          <i class="fa-solid fa-bullhorn w-5 text-center text-xs"></i> Campaigns
+        </button>
+        <button onclick="switchView('analytics')" data-nav="analytics" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-primary/10 hover:text-primary">
+          <i class="fa-solid fa-chart-mixed w-5 text-center text-xs"></i> Analytics
+        </button>
+        <button onclick="switchView('reports')" data-nav="reports" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-primary/10 hover:text-primary">
+          <i class="fa-solid fa-file-chart-column w-5 text-center text-xs"></i> Reports
+        </button>
+      </div>
+      <div class="mt-6 mb-2 px-3">
+        <span class="text-[10px] font-semibold uppercase tracking-wider opacity-30">Management</span>
+      </div>
+      <div class="space-y-1">
+        <button onclick="switchView('accounts')" data-nav="accounts" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-primary/10 hover:text-primary">
+          <i class="fa-solid fa-plug w-5 text-center text-xs"></i> Accounts
+        </button>
+        <button onclick="switchView('team')" data-nav="team" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-primary/10 hover:text-primary">
+          <i class="fa-solid fa-users w-5 text-center text-xs"></i> Team
+        </button>
+        <button onclick="switchView('settings')" data-nav="settings" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-primary/10 hover:text-primary">
+          <i class="fa-solid fa-gear w-5 text-center text-xs"></i> Settings
+        </button>
+        <button onclick="switchView('admin')" data-nav="admin" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-primary/10 hover:text-primary">
+          <i class="fa-solid fa-shield-halved w-5 text-center text-xs"></i> Admin
+        </button>
+      </div>
+    </nav>
+    <!-- Sidebar Footer -->
+    <div class="p-4 border-t dark:border-white/5 border-gray-200 shrink-0">
+      <div class="glass rounded-xl p-3">
+        <div class="flex items-center gap-2 mb-2">
+          <i class="fa-solid fa-rocket text-primary text-xs"></i>
+          <span class="text-xs font-semibold">Upgrade to Pro</span>
+        </div>
+        <p class="text-[11px] opacity-40 mb-2">Unlock unlimited posts and advanced analytics.</p>
+        <button class="w-full py-1.5 rounded-lg bg-primary text-white text-xs font-semibold hover:bg-primary-dark transition-colors">Upgrade Now</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="lg:ml-64 min-h-screen flex flex-col">
+    <!-- Top Bar -->
+    <header class="h-16 sticky top-0 z-30 dark:bg-surface-dark/80 bg-white/80 backdrop-blur-xl border-b dark:border-white/5 border-gray-200 flex items-center justify-between px-4 lg:px-6 shrink-0">
+      <div class="flex items-center gap-3">
+        <button class="lg:hidden p-2 rounded-lg hover:bg-white/5" onclick="toggleSidebar()" aria-label="Open sidebar"><i class="fa-solid fa-bars"></i></button>
+        <div class="relative hidden sm:block">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-xs opacity-30"></i>
+          <input type="text" placeholder="Search posts, campaigns, analytics..." class="w-64 lg:w-80 pl-9 pr-4 py-2 rounded-lg dark:bg-white/5 bg-gray-100 border dark:border-white/5 border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 transition-shadow" aria-label="Search">
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <!-- Connected accounts mini -->
+        <div class="hidden md:flex items-center gap-1.5 mr-2">
+          <div class="w-7 h-7 rounded-full bg-blue-500/10 flex items-center justify-center" title="Facebook"><i class="fa-brands fa-facebook text-blue-400 text-xs"></i></div>
+          <div class="w-7 h-7 rounded-full bg-pink-500/10 flex items-center justify-center" title="Instagram"><i class="fa-brands fa-instagram text-pink-400 text-xs"></i></div>
+          <div class="w-7 h-7 rounded-full bg-gray-400/10 flex items-center justify-center" title="X"><i class="fa-brands fa-x-twitter text-xs"></i></div>
+          <div class="w-7 h-7 rounded-full bg-red-500/10 flex items-center justify-center" title="YouTube"><i class="fa-brands fa-youtube text-red-400 text-xs"></i></div>
+        </div>
+        <!-- Theme toggle -->
+        <button onclick="toggleTheme()" class="p-2 rounded-lg hover:bg-white/5 transition-colors" aria-label="Toggle theme" id="theme-toggle-btn">
+          <i class="fa-solid fa-moon text-sm" id="theme-icon"></i>
+        </button>
+        <!-- Notifications -->
+        <div class="relative">
+          <button onclick="toggleNotifications()" class="p-2 rounded-lg hover:bg-white/5 transition-colors relative" aria-label="Notifications">
+            <i class="fa-solid fa-bell text-sm"></i>
+            <span class="absolute top-1 right-1 w-2 h-2 bg-danger rounded-full"></span>
+          </button>
+          <!-- Notification Dropdown -->
+          <div id="notification-panel" class="hidden absolute right-0 top-12 w-80 glass rounded-xl shadow-2xl overflow-hidden z-50">
+            <div class="p-4 border-b dark:border-white/5 border-gray-200 flex items-center justify-between">
+              <span class="font-display font-semibold text-sm">Notifications</span>
+              <button class="text-xs text-primary hover:underline" onclick="markAllRead()">Mark all read</button>
+            </div>
+            <div class="max-h-80 overflow-y-auto" id="notification-list"></div>
+          </div>
+        </div>
+        <!-- New Post -->
+        <button onclick="openCreatePost()" class="hidden sm:flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-white text-sm font-semibold hover:bg-primary-dark transition-colors">
+          <i class="fa-solid fa-plus text-xs"></i> New Post
+        </button>
+        <!-- Profile -->
+        <button class="flex items-center gap-2 p-1.5 rounded-lg hover:bg-white/5 transition-colors" onclick="switchView('settings')">
+          <img src="https://picsum.photos/seed/avatar/40/40.jpg" class="w-8 h-8 rounded-full" alt="Profile">
+          <span class="hidden lg:block text-sm font-medium">Alex M.</span>
+          <i class="fa-solid fa-chevron-down text-[10px] opacity-40 hidden lg:block"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- View Container -->
+    <main class="flex-1 p-4 lg:p-6" id="view-container">
+
+      <!-- ===== OVERVIEW ===== -->
+      <div id="view-overview" class="view-panel active">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <h1 class="font-display text-2xl font-bold">Welcome back, Alex</h1>
+            <p class="text-sm opacity-50 mt-1">Here's what's happening across your social accounts today.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select class="dark:bg-white/5 bg-gray-100 border dark:border-white/5 border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50" aria-label="Date range">
+              <option>Last 7 days</option><option>Last 30 days</option><option>Last 90 days</option><option>This year</option>
+            </select>
+          </div>
+        </div>
+        <!-- Stats Grid -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+          <div class="glass rounded-xl p-4 lg:p-5">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-medium opacity-50">Total Reach</span>
+              <div class="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center"><i class="fa-solid fa-eye text-primary text-xs"></i></div>
+            </div>
+            <div class="font-display text-2xl font-bold">258.4K</div>
+            <div class="flex items-center gap-1 mt-1"><span class="text-xs text-success font-medium"><i class="fa-solid fa-arrow-up text-[10px]"></i> 12.4%</span><span class="text-xs opacity-30">vs last period</span></div>
+          </div>
+          <div class="glass rounded-xl p-4 lg:p-5">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-medium opacity-50">Engagement Rate</span>
+              <div class="w-8 h-8 rounded-lg bg-accent/10 flex items-center justify-center"><i class="fa-solid fa-heart text-accent text-xs"></i></div>
+            </div>
+            <div class="font-display text-2xl font-bold">8.7%</div>
+            <div class="flex items-center gap-1 mt-1"><span class="text-xs text-success font-medium"><i class="fa-solid fa-arrow-up text-[10px]"></i> 3.2%</span><span class="text-xs opacity-30">vs last period</span></div>
+          </div>
+          <div class="glass rounded-xl p-4 lg:p-5">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-medium opacity-50">Followers</span>
+              <div class="w-8 h-8 rounded-lg bg-secondary/10 flex items-center justify-center"><i class="fa-solid fa-user-plus text-secondary text-xs"></i></div>
+            </div>
+            <div class="font-display text-2xl font-bold">74,218</div>
+            <div class="flex items-center gap-1 mt-1"><span class="text-xs text-success font-medium"><i class="fa-solid fa-arrow-up text-[10px]"></i> 1,247</span><span class="text-xs opacity-30">new this week</span></div>
+          </div>
+          <div class="glass rounded-xl p-4 lg:p-5">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-medium opacity-50">Scheduled Posts</span>
+              <div class="w-8 h-8 rounded-lg bg-warning/10 flex items-center justify-center"><i class="fa-solid fa-clock text-warning text-xs"></i></div>
+            </div>
+            <div class="font-display text-2xl font-bold">23</div>
+            <div class="flex items-center gap-1 mt-1"><span class="text-xs opacity-50">Next in</span><span class="text-xs text-warning font-medium">2h 14m</span></div>
+          </div>
+        </div>
+        <!-- Charts Row -->
+        <div class="grid lg:grid-cols-3 gap-4 mb-6">
+          <div class="lg:col-span-2 glass rounded-xl p-5">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-display font-semibold">Engagement Over Time</h3>
+              <div class="flex items-center gap-4 text-xs opacity-50">
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-primary"></span> Likes</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-accent"></span> Comments</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-secondary"></span> Shares</span>
+              </div>
+            </div>
+            <canvas id="chart-engagement-overview" height="200"></canvas>
+          </div>
+          <div class="glass rounded-xl p-5">
+            <h3 class="font-display font-semibold mb-4">Posts by Platform</h3>
+            <canvas id="chart-platform-donut" height="200"></canvas>
+          </div>
+        </div>
+        <!-- Recent Posts & Upcoming -->
+        <div class="grid lg:grid-cols-2 gap-4">
+          <div class="glass rounded-xl p-5">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-display font-semibold">Recent Posts</h3>
+              <button onclick="switchView('posts')" class="text-xs text-primary hover:underline">View All</button>
+            </div>
+            <div class="space-y-3" id="recent-posts-list"></div>
+          </div>
+          <div class="glass rounded-xl p-5">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-display font-semibold">Upcoming Scheduled</h3>
+              <button onclick="switchView('calendar')" class="text-xs text-primary hover:underline">View Calendar</button>
+            </div>
+            <div class="space-y-3" id="upcoming-posts-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== CALENDAR ===== -->
+      <div id="view-calendar" class="view-panel">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <h1 class="font-display text-2xl font-bold">Publishing Calendar</h1>
+            <p class="text-sm opacity-50 mt-1">Drag posts to reschedule. Click to edit.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="flex rounded-lg border dark:border-white/10 border-gray-200 overflow-hidden">
+              <button onclick="setCalView('day')" class="cal-view-btn px-3 py-1.5 text-xs font-medium transition-colors" data-calview="day">Day</button>
+              <button onclick="setCalView('week')" class="cal-view-btn px-3 py-1.5 text-xs font-medium bg-primary text-white transition-colors" data-calview="week">Week</button>
+              <button onclick="setCalView('month')" class="cal-view-btn px-3 py-1.5 text-xs font-medium transition-colors" data-calview="month">Month</button>
+            </div>
+            <button onclick="openCreatePost()" class="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-white text-sm font-semibold hover:bg-primary-dark transition-colors">
+              <i class="fa-solid fa-plus text-xs"></i> New Post
+            </button>
+          </div>
+        </div>
+        <!-- Calendar Navigation -->
+        <div class="flex items-center justify-between mb-4">
+          <button onclick="calPrev()" class="p-2 rounded-lg hover:bg-white/5 transition-colors" aria-label="Previous"><i class="fa-solid fa-chevron-left text-sm"></i></button>
+          <h2 class="font-display font-semibold" id="cal-title"></h2>
+          <button onclick="calNext()" class="p-2 rounded-lg hover:bg-white/5 transition-colors" aria-label="Next"><i class="fa-solid fa-chevron-right text-sm"></i></button>
+        </div>
+        <!-- Calendar Grid -->
+        <div class="glass rounded-xl overflow-hidden">
+          <div id="calendar-grid" class="overflow-x-auto"></div>
+        </div>
+        <!-- Legend -->
+        <div class="flex flex-wrap items-center gap-4 mt-4 text-xs">
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded bg-blue-500"></span> Facebook</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded bg-pink-500"></span> Instagram</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded bg-sky-400"></span> X</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded bg-white dark:bg-gray-300"></span> TikTok</span>
+          <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded bg-red-500"></span> YouTube</span>
+          <span class="ml-auto flex items-center gap-3 opacity-50">
+            <span class="status-draft px-2 py-0.5 rounded text-[10px] font-medium">Draft</span>
+            <span class="status-approved px-2 py-0.5 rounded text-[10px] font-medium">Approved</span>
+            <span class="status-scheduled px-2 py-0.5 rounded text-[10px] font-medium">Scheduled</span>
+            <span class="status-published px-2 py-0.5 rounded text-[10px] font-medium">Published</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- ===== POSTS ===== -->
+      <div id="view-posts" class="view-panel">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <h1 class="font-display text-2xl font-bold">Posts</h1>
+            <p class="text-sm opacity-50 mt-1">Manage all your social media content.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="posts-filter" onchange="renderPostsList()" class="dark:bg-white/5 bg-gray-100 border dark:border-white/5 border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50" aria-label="Filter posts">
+              <option value="all">All Status</option><option value="draft">Draft</option><option value="approved">Approved</option><option value="scheduled">Scheduled</option><option value="published">Published</option><option value="failed">Failed</option>
+            </select>
+            <button onclick="openCreatePost()" class="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-white text-sm font-semibold hover:bg-primary-dark transition-colors">
+              <i class="fa-solid fa-plus text-xs"></i> Create Post
+            </button>
+          </div>
+        </div>
+        <!-- Approval workflow visualization -->
+        <div class="glass rounded-xl p-4 mb-6 flex items-center gap-2 overflow-x-auto">
+          <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/5 shrink-0"><i class="fa-solid fa-pen text-xs opacity-50"></i><span class="text-xs font-medium">Draft</span></div>
+          <i class="fa-solid fa-arrow-right text-xs opacity-20 shrink-0"></i>
+          <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/5 shrink-0"><i class="fa-solid fa-magnifying-glass text-xs opacity-50"></i><span class="text-xs font-medium">Review</span></div>
+          <i class="fa-solid fa-arrow-right text-xs opacity-20 shrink-0"></i>
+          <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-primary/10 shrink-0"><i class="fa-solid fa-check text-xs text-primary"></i><span class="text-xs font-medium text-primary">Approve</span></div>
+          <i class="fa-solid fa-arrow-right text-xs opacity-20 shrink-0"></i>
+          <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/5 shrink-0"><i class="fa-solid fa-calendar text-xs opacity-50"></i><span class="text-xs font-medium">Schedule</span></div>
+          <i class="fa-solid fa-arrow-right text-xs opacity-20 shrink-0"></i>
+          <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-success/10 shrink-0"><i class="fa-solid fa-paper-plane text-xs text-success"></i><span class="text-xs font-medium text-success">Publish</span></div>
+        </div>
+        <div class="glass rounded-xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="border-b dark:border-white/5 border-gray-200">
+                  <th class="text-left px-4 py-3 font-medium text-xs opacity-40 uppercase tracking-wider">Post</th>
+                  <th class="text-left px-4 py-3 font-medium text-xs opacity-40 uppercase tracking-wider hidden md:table-cell">Platforms</th>
+                  <th class="text-left px-4 py-3 font-medium text-xs opacity-40 uppercase tracking-wider">Status</th>
+                  <th class="text-left px-4 py-3 font-medium text-xs opacity-40 uppercase tracking-wider hidden lg:table-cell">Scheduled</th>
+                  <th class="text-right px-4 py-3 font-medium text-xs opacity-40 uppercase tracking-wider">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="posts-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== CONTENT LIBRARY ===== -->
+      <div id="view-library" class="view-panel">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <h1 class="font-display text-2xl font-bold">Content Library</h1>
+            <p class="text-sm opacity-50 mt-1">Your uploaded media assets.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="flex rounded-lg border dark:border-white/10 border-gray-200 overflow-hidden">
+              <button class="px-3 py-2 text-xs font-medium bg-primary text-white">All</button>
+              <button class="px-3 py-2 text-xs font-medium hover:bg-white/5">Images</button>
+              <button class="px-3 py-2 text-xs font-medium hover:bg-white/5">Videos</button>
+            </div>
+            <button class="px-4 py-2 rounded-lg border dark:border-white/10 border-gray-200 text-sm font-medium hover:bg-white/5 transition-colors">
+              <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i> Upload
+            </button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4" id="library-grid"></div>
+      </div>
+
+      <!-- ===== CAMPAIGNS ===== -->
+      <div id="view-campaigns" class="view-panel">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <h1 class="font-display text-2xl font-bold">Campaigns</h1>
+            <p class="text-sm opacity-50 mt-1">Organize and track your content campaigns.</p>
+          </div>
+          <button class="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-white text-sm font-semibold hover:bg-primary-dark transition-colors">
+            <i class="fa-solid fa-plus text-xs"></i> New Campaign
+          </button>
+        </div>
+        <div id="campaigns-grid" class="space-y-6"></div>
+      </div>
+
+      <!-- ===== ANALYTICS ===== -->
+      <div id="view-analytics" class="view-panel">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <h1 class="font-display text-2xl font-bold">Analytics</h1>
+            <p class="text-sm opacity-50 mt-1">Deep dive into your social performance. Data refreshes every 5 minutes.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select class="dark:bg-white/5 bg-gray-100 border dark:border-white/5 border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50" aria-label="Period">
+              <option>Last 7 days</option><option>Last 30 days</option><option>Last 90 days</option>
+            </select>
+            <select class="dark:bg-white/5 bg-gray-100 border dark:border-white/5 border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50" aria-label="Platform">
+              <option>All Platforms</option><option>Facebook</option><option>Instagram</option><option>X</option><option>TikTok</option><option>YouTube</option>
+            </select>
+          </div>
+        </div>
+        <!-- Analytics Stats -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+          <div class="glass rounded-xl p-4">
+            <div class="text-xs opacity-40 mb-1">Impressions</div>
+            <div class="font-display text-xl font-bold">1.24M</div>
+            <div class="text-xs text-success mt-1"><i class="fa-solid fa-arrow-up text-[10px]"></i> 18.2%</div>
+          </div>
+          <div class="glass rounded-xl p-4">
+            <div class="text-xs opacity-40 mb-1">Likes</div>
+            <div class="font-display text-xl font-bold">45.2K</div>
+            <div class="text-xs text-success mt-1"><i class="fa-solid fa-arrow-up text-[10px]"></i> 9.7%</div>
+          </div>
+          <div class="glass rounded-xl p-4">
+            <div class="text-xs opacity-40 mb-1">Comments</div>
+            <div class="font-display text-xl font-bold">8,942</div>
+            <div class="text-xs text-success mt-1"><i class="fa-solid fa-arrow-up text-[10px]"></i> 14.3%</div>
+          </div>
+          <div class="glass rounded-xl p-4">
+            <div class="text-xs opacity-40 mb-1">Link Clicks</div>
+            <div class="font-display text-xl font-bold">12.8K</div>
+            <div class="text-xs text-danger mt-1"><i class="fa-solid fa-arrow-down text-[10px]"></i> 2.1%</div>
+          </div>
+        </div>
+        <!-- Analytics Charts -->
+        <div class="grid lg:grid-cols-2 gap-4 mb-6">
+          <div class="glass rounded-xl p-5">
+            <h3 class="font-display font-semibold mb-4">Follower Growth</h3>
+            <canvas id="chart-follower-growth" height="220"></canvas>
+          </div>
+          <div class="glass rounded-xl p-5">
+            <h3 class="font-display font-semibold mb-4">Reach by Platform</h3>
+            <canvas id="chart-reach-platform" height="220"></canvas>
+          </div>
+        </div>
+        <div class="grid lg:grid-cols-3 gap-4">
+          <div class="glass rounded-xl p-5">
+            <h3 class="font-display font-semibold mb-4">Content Type Performance</h3>
+            <canvas id="chart-content-type" height="220"></canvas>
+          </div>
+          <div class="lg:col-span-2 glass rounded-xl p-5">
+            <h3 class="font-display font-semibold mb-4">Click-Through Rate Trend</h3>
+            <canvas id="chart-ctr-trend" height="220"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== REPORTS ===== -->
+      <div id="view-reports" class="view-panel">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <h1 class="font-display text-2xl font-bold">Reports</h1>
+            <p class="text-sm opacity-50 mt-1">Generate and export performance reports.</p>
+          </div>
+          <button onclick="generateReport()" class="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-white text-sm font-semibold hover:bg-primary-dark transition-colors">
+            <i class="fa-solid fa-plus text-xs"></i> Generate Report
+          </button>
+        </div>
+        <div class="glass rounded-xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="border-b dark:border-white/5 border-gray-200">
+                  <th class="text-left px-4 py-3 font-medium text-xs opacity-40 uppercase tracking-wider">Report Name</th>
+                  <th class="text-left px-4 py-3 font-medium text-xs opacity-40 uppercase tracking-wider hidden md:table-cell">Period</th>
+                  <th class="text-left px-4 py-3 font-medium text-xs opacity-40 uppercase tracking-wider hidden lg:table-cell">Platforms</th>
+                  <th class="text-left px-4 py-3 font-medium text-xs opacity-40 uppercase tracking-wider">Format</th>
+                  <th class="text-left px-4 py-3 font-medium text-xs opacity-40 uppercase tracking-wider hidden sm:table-cell">Created</th>
+                  <th class="text-right px-4 py-3 font-medium text-xs opacity-40 uppercase tracking-wider">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="reports-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== ACCOUNTS ===== -->
+      <div id="view-accounts" class="view-panel">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <h1 class="font-display text-2xl font-bold">Connected Accounts</h1>
+            <p class="text-sm opacity-50 mt-1">Manage your social platform connections. Connect any platform within 2 minutes.</p>
+          </div>
+          <button onclick="openConnectAccount()" class="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-white text-sm font-semibold hover:bg-primary-dark transition-colors">
+            <i class="fa-solid fa-plug text-xs"></i> Connect Account
+          </button>
+        </div>
+        <div class="grid md:grid-cols-2 xl:grid-cols-3 gap-4" id="accounts-grid"></div>
+      </div>
+
+      <!-- ===== TEAM ===== -->
+      <div id="view-team" class="view-panel">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <h1 class="font-display text-2xl font-bold">Team</h1>
+            <p class="text-sm opacity-50 mt-1">Manage team members and their roles.</p>
+          </div>
+          <button class="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-white text-sm font-semibold hover:bg-primary-dark transition-colors">
+            <i class="fa-solid fa-user-plus text-xs"></i> Invite Member
+          </button>
+        </div>
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4" id="team-grid"></div>
+      </div>
+
+      <!-- ===== SETTINGS ===== -->
+      <div id="view-settings" class="view-panel">
+        <h1 class="font-display text-2xl font-bold mb-6">Settings</h1>
+        <div class="grid lg:grid-cols-4 gap-6">
+          <div class="glass rounded-xl p-4 h-fit">
+            <nav class="space-y-1">
+              <button onclick="setSettingsTab('profile')" class="settings-tab w-full text-left px-3 py-2 rounded-lg text-sm font-medium bg-primary/10 text-primary">Profile</button>
+              <button onclick="setSettingsTab('notifications')" class="settings-tab w-full text-left px-3 py-2 rounded-lg text-sm font-medium hover:bg-white/5">Notifications</button>
+              <button onclick="setSettingsTab('billing')" class="settings-tab w-full text-left px-3 py-2 rounded-lg text-sm font-medium hover:bg-white/5">Billing</button>
+              <button onclick="setSettingsTab('security')" class="settings-tab w-full text-left px-3 py-2 rounded-lg text-sm font-medium hover:bg-white/5">Security</button>
+            </nav>
+          </div>
+          <div class="lg:col-span-3 glass rounded-xl p-6" id="settings-content">
+            <!-- Filled by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== ADMIN ===== -->
+      <div id="view-admin" class="view-panel">
+        <h1 class="font-display text-2xl font-bold mb-6">Admin Panel</h1>
+        <!-- System Health -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+          <div class="glass rounded-xl p-4">
+            <div class="text-xs opacity-40 mb-1">System Status</div>
+            <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-success animate-pulse"></span><span class="font-display font-bold text-success">Operational</span></div>
+          </div>
+          <div class="glass rounded-xl p-4">
+            <div class="text-xs opacity-40 mb-1">Active Users</div>
+            <div class="font-display text-xl font-bold">1,247</div>
+          </div>
+          <div class="glass rounded-xl p-4">
+            <div class="text-xs opacity-40 mb-1">Queue Depth</div>
+            <div class="font-display text-xl font-bold">42</div>
+          </div>
+          <div class="glass rounded-xl p-4">
+            <div class="text-xs opacity-40 mb-1">Error Rate</div>
+            <div class="font-display text-xl font-bold text-success">0.02%</div>
+          </div>
+        </div>
+        <!-- Admin tabs -->
+        <div class="flex gap-1 mb-4 border-b dark:border-white/5 border-gray-200 overflow-x-auto">
+          <button onclick="setAdminTab('users')" class="admin-tab px-4 py-2.5 text-sm font-medium border-b-2 border-primary text-primary">Users</button>
+          <button onclick="setAdminTab('subscriptions')" class="admin-tab px-4 py-2.5 text-sm font-medium border-b-2 border-transparent opacity-50 hover:opacity-100">Subscriptions</button>
+          <button onclick="setAdminTab('api')" class="admin-tab px-4 py-2.5 text-sm font-medium border-b-2 border-transparent opacity-50 hover:opacity-100">API Monitor</button>
+          <button onclick="setAdminTab('audit')" class="admin-tab px-4 py-2.5 text-sm font-medium border-b-2 border-transparent opacity-50 hover:opacity-100">Audit Logs</button>
+          <button onclick="setAdminTab('rate')" class="admin-tab px-4 py-2.5 text-sm font-medium border-b-2 border-transparent opacity-50 hover:opacity-100">Rate Limits</button>
+        </div>
+        <div class="glass rounded-xl p-5" id="admin-content">
+          <!-- Filled by JS -->
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- ============ CREATE POST MODAL ============ -->
+<div id="create-post-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+  <div class="modal-backdrop absolute inset-0" onclick="closeCreatePost()"></div>
+  <div class="relative glass rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto z-10 animate-fade-up">
+    <div class="sticky top-0 glass rounded-t-2xl p-5 flex items-center justify-between border-b dark:border-white/5 border-gray-200 z-10">
+      <h2 class="font-display font-semibold text-lg">Create New Post</h2>
+      <button onclick="closeCreatePost()" class="p-2 rounded-lg hover:bg-white/10 transition-colors" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="p-5 space-y-5">
+      <!-- Title -->
+      <div>
+        <label class="block text-sm font-medium mb-1.5">Title</label>
+        <input type="text" id="post-title" placeholder="Enter post title..." class="w-full px-4 py-2.5 rounded-lg dark:bg-white/5 bg-gray-100 border dark:border-white/10 border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50">
+      </div>
+      <!-- Caption -->
+      <div>
+        <label class="block text-sm font-medium mb-1.5">Caption</label>
+        <textarea id="post-caption" rows="4" placeholder="Write your caption..." class="w-full px-4 py-2.5 rounded-lg dark:bg-white/5 bg-gray-100 border dark:border-white/10 border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 resize-none" oninput="updateCharCount()"></textarea>
+        <div class="flex justify-between mt-1">
+          <div class="flex gap-1.5">
+            <button class="px-2 py-1 rounded text-xs dark:bg-white/5 bg-gray-100 hover:bg-white/10 transition-colors" title="Bold"><i class="fa-solid fa-bold"></i></button>
+            <button class="px-2 py-1 rounded text-xs dark:bg-white/5 bg-gray-100 hover:bg-white/10 transition-colors" title="Italic"><i class="fa-solid fa-italic"></i></button>
+            <button class="px-2 py-1 rounded text-xs dark:bg-white/5 bg-gray-100 hover:bg-white/10 transition-colors" title="Link"><i class="fa-solid fa-link"></i></button>
+            <button class="px-2 py-1 rounded text-xs dark:bg-white/5 bg-gray-100 hover:bg-white/10 transition-colors" title="Emoji"><i class="fa-solid fa-face-smile"></i></button>
+          </div>
+          <span class="text-xs opacity-30" id="char-count">0 / 2200</span>
+        </div>
+      </div>
+      <!-- Platforms -->
+      <div>
+        <label class="block text-sm font-medium mb-2">Platforms</label>
+        <div class="flex flex-wrap gap-2" id="platform-select"></div>
+      </div>
+      <!-- Hashtags -->
+      <div>
+        <label class="block text-sm font-medium mb-1.5">Hashtags</label>
+        <input type="text" id="post-hashtags" placeholder="Add hashtags separated by commas..." class="w-full px-4 py-2.5 rounded-lg dark:bg-white/5 bg-gray-100 border dark:border-white/10 border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50">
+      </div>
+      <!-- Media Upload -->
+      <div>
+        <label class="block text-sm font-medium mb-1.5">Media</label>
+        <div class="border-2 border-dashed dark:border-white/10 border-gray-300 rounded-xl p-8 text-center hover:border-primary/50 transition-colors cursor-pointer" onclick="document.getElementById('media-input').click()">
+          <i class="fa-solid fa-cloud-arrow-up text-3xl opacity-20 mb-2"></i>
+          <p class="text-sm opacity-40">Click to upload or drag and drop</p>
+          <p class="text-xs opacity-25 mt-1">Images, Videos up to 100MB</p>
+          <input type="file" id="media-input" class="hidden" accept="image/*,video/*" multiple onchange="handleMediaUpload(this)">
+        </div>
+        <div id="media-preview" class="flex flex-wrap gap-2 mt-2"></div>
+      </div>
+      <!-- Schedule -->
+      <div>
+        <label class="block text-sm font-medium mb-1.5">Schedule</label>
+        <div class="grid sm:grid-cols-2 gap-3">
+          <input type="date" id="post-date" class="px-4 py-2.5 rounded-lg dark:bg-white/5 bg-gray-100 border dark:border-white/10 border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50">
+          <input type="time" id="post-time" class="px-4 py-2.5 rounded-lg dark:bg-white/5 bg-gray-100 border dark:border-white/10 border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50">
+        </div>
+        <p class="text-xs opacity-30 mt-1.5"><i class="fa-solid fa-lightbulb text-warning mr-1"></i> Best time to post: Tuesday 10:00 AM - 11:30 AM</p>
+      </div>
+    </div>
+    <div class="sticky bottom-0 glass rounded-b-2xl p-5 flex items-center justify-between border-t dark:border-white/5 border-gray-200">
+      <select class="dark:bg-white/5 bg-gray-100 border dark:border-white/10 border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none" id="post-status-select">
+        <option value="draft">Save as Draft</option>
+        <option value="approved">Approve & Schedule</option>
+        <option value="scheduled">Schedule</option>
+      </select>
+      <div class="flex gap-2">
+        <button onclick="closeCreatePost()" class="px-4 py-2.5 rounded-lg border dark:border-white/10 border-gray-200 text-sm font-medium hover:bg-white/5 transition-colors">Cancel</button>
+        <button onclick="savePost()" class="px-6 py-2.5 rounded-lg bg-primary text-white text-sm font-semibold hover:bg-primary-dark transition-colors">Create Post</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ CONNECT ACCOUNT MODAL ============ -->
+<div id="connect-account-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+  <div class="modal-backdrop absolute inset-0" onclick="closeConnectAccount()"></div>
+  <div class="relative glass rounded-2xl w-full max-w-md z-10 animate-fade-up">
+    <div class="p-5 border-b dark:border-white/5 border-gray-200 flex items-center justify-between">
+      <h2 class="font-display font-semibold text-lg">Connect Social Account</h2>
+      <button onclick="closeConnectAccount()" class="p-2 rounded-lg hover:bg-white/10 transition-colors" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="p-5 space-y-3" id="connect-platform-list"></div>
+  </div>
+</div>
+
+<!-- ============ TOAST CONTAINER ============ -->
+<div id="toast-container" class="fixed top-4 right-4 z-[100] space-y-2 pointer-events-none" style="max-width:360px"></div>
+
+<script>
+// ============ STATE ============
+const state = {
+  currentPage: 'landing',
+  currentView: 'overview',
+  theme: 'dark',
+  sidebarOpen: false,
+  calView: 'week',
+  calOffset: 0,
+  selectedPlatforms: [],
+  settingsTab: 'profile',
+  adminTab: 'users'
+};
+
+// ============ DATA ============
+const platforms = [
+  { id: 'facebook', name: 'Facebook', icon: 'fa-brands fa-facebook', color: '#1877F2', bgColor: 'bg-blue-500/10', textColor: 'text-blue-400' },
+  { id: 'instagram', name: 'Instagram', icon: 'fa-brands fa-instagram', color: '#E4405F', bgColor: 'bg-pink-500/10', textColor: 'text-pink-400' },
+  { id: 'twitter', name: 'X (Twitter)', icon: 'fa-brands fa-x-twitter', color: '#1DA1F2', bgColor: 'bg-sky-400/10', textColor: 'text-sky-300' },
+  { id: 'tiktok', name: 'TikTok', icon: 'fa-brands fa-tiktok', color: '#ffffff', bgColor: 'bg-white/10', textColor: '' },
+  { id: 'youtube', name: 'YouTube', icon: 'fa-brands fa-youtube', color: '#FF0000', bgColor: 'bg-red-500/10', textColor: 'text-red-400' }
+];
+
+const socialAccounts = [
+  { id: 1, platform: 'facebook', name: 'SocialFlow Pro', handle: '@socialflowpro', followers: '12.4K', status: 'connected', tokenExpiry: '2025-03-15', health: 'good', api: 'Facebook Graph API v18.0' },
+  { id: 2, platform: 'instagram', name: 'socialflowpro', handle: '@socialflowpro', followers: '28.9K', status: 'connected', tokenExpiry: '2025-03-10', health: 'good', api: 'Instagram Graph API v18.0' },
+  { id: 3, platform: 'twitter', name: 'SocialFlowPro', handle: '@socialflowpro', followers: '8.2K', status: 'connected', tokenExpiry: '2025-02-28', health: 'warning', api: 'X API v2' },
+  { id: 4, platform: 'tiktok', name: 'socialflowpro', handle: '@socialflowpro', followers: '15.7K', status: 'expired', tokenExpiry: '2025-01-05', health: 'error', api: 'TikTok Content Posting API' },
+  { id: 5, platform: 'youtube', name: 'SocialFlow Pro', handle: '@socialflowpro', followers: '9.0K', status: 'connected', tokenExpiry: '2025-04-01', health: 'good', api: 'YouTube Data API v3' }
+];
+
+const posts = [
+  { id: 1, title: 'New Year Campaign Launch', caption: 'Kick off the new year with our biggest campaign yet. Stay tuned for exciting updates across all platforms!', platforms: ['facebook', 'instagram', 'twitter'], status: 'published', date: '2025-01-15T10:00:00', hasMedia: true },
+  { id: 2, title: 'Product Feature Spotlight', caption: 'Discover how Smart Scheduling can save your team 10+ hours per week.', platforms: ['facebook', 'linkedin'], status: 'published', date: '2025-01-16T14:00:00', hasMedia: true },
+  { id: 3, title: 'Industry Trends Report', caption: 'Our annual social media trends report is here. Key insights for 2025.', platforms: ['twitter', 'linkedin'], status: 'published', date: '2025-01-17T09:00:00', hasMedia: false },
+  { id: 4, title: 'Behind the Scenes', caption: 'Take a peek at how our team creates content for 6 platforms simultaneously.', platforms: ['instagram', 'tiktok'], status: 'scheduled', date: '2025-01-22T11:00:00', hasMedia: true },
+  { id: 5, title: 'Customer Success Story', caption: 'How Acme Corp grew their social presence by 340% using SocialFlow Pro.', platforms: ['facebook', 'twitter', 'youtube'], status: 'scheduled', date: '2025-01-23T15:00:00', hasMedia: true },
+  { id: 6, title: 'Tips for Better Engagement', caption: '5 proven strategies to boost your social media engagement rate in 2025.', platforms: ['instagram', 'twitter'], status: 'approved', date: '2025-01-24T10:00:00', hasMedia: false },
+  { id: 7, title: 'Platform Update Alert', caption: 'Instagram rolls out new carousel features. Here is what you need to know.', platforms: ['instagram', 'twitter'], status: 'draft', date: '2025-01-25T09:00:00', hasMedia: false },
+  { id: 8, title: 'Weekly Analytics Digest', caption: 'Your weekly social media performance summary is ready.', platforms: ['facebook'], status: 'scheduled', date: '2025-01-20T08:00:00', hasMedia: false },
+  { id: 9, title: 'Video Tutorial: Calendar', caption: 'Learn how to use our drag-and-drop calendar for efficient scheduling.', platforms: ['youtube', 'tiktok'], status: 'approved', date: '2025-01-26T13:00:00', hasMedia: true },
+  { id: 10, title: 'Community Poll', caption: 'What platform do you find most challenging to manage? Vote below!', platforms: ['twitter', 'instagram'], status: 'draft', date: '2025-01-27T12:00:00', hasMedia: false },
+  { id: 11, title: 'Cancel910Gas - Facebook Post', caption: 'Big Oil still uses 9/10-cent pricing. Help us create change. Subscribe and join the movement.', platforms: ['facebook'], status: 'published', date: '2025-01-18T16:00:00', hasMedia: true, campaign: 'cancel910gas' },
+  { id: 12, title: 'Cancel910Gas - X Post', caption: 'The 9/10 gas pricing system has lasted decades. Let us end it together.', platforms: ['twitter'], status: 'published', date: '2025-01-18T17:00:00', hasMedia: false, campaign: 'cancel910gas' },
+  { id: 13, title: 'Cancel910Gas - Instagram Carousel', caption: 'What is 9/10 pricing? Why does it still exist? How can consumers help?', platforms: ['instagram'], status: 'scheduled', date: '2025-01-25T12:00:00', hasMedia: true, campaign: 'cancel910gas' },
+  { id: 14, title: 'Cancel910Gas - TikTok', caption: 'Short educational video explaining gas pricing practices.', platforms: ['tiktok'], status: 'approved', date: '2025-01-26T18:00:00', hasMedia: true, campaign: 'cancel910gas' },
+  { id: 15, title: 'Integration Tutorial', caption: 'Step-by-step guide to connecting your TikTok account.', platforms: ['youtube'], status: 'failed', date: '2025-01-19T10:00:00', hasMedia: true }
+];
+
+const campaigns = [
+  {
+    id: 'cancel910gas',
+    name: 'Cancel910Gas Campaign',
+    goal: 'Drive traffic to YouTube channel: youtube.com/@cancel910gas',
+    status: 'active',
+    startDate: '2025-01-15',
+    endDate: '2025-03-15',
+    posts: posts.filter(p => p.campaign === 'cancel910gas'),
+    metrics: { reach: 142500, engagement: 4.8, subscribers: 2340, clicks: 8920, growth: 28.3 },
+    contentCards: [
+      { platform: 'facebook', type: 'Text Post', text: 'Big Oil still uses 9/10-cent pricing. Help us create change. Subscribe and join the movement.', status: 'published' },
+      { platform: 'twitter', type: 'Text Post', text: 'The 9/10 gas pricing system has lasted decades. Let us end it together.', status: 'published' },
+      { platform: 'instagram', type: 'Carousel (3 slides)', text: '1. What is 9/10 pricing?\n2. Why does it still exist?\n3. How can consumers help?', status: 'scheduled' },
+      { platform: 'tiktok', type: 'Short Video', text: 'Short educational videos explaining gas pricing practices.', status: 'approved' }
+    ]
+  },
+  {
+    id: 'product-launch',
+    name: 'Q1 Product Launch',
+    goal: 'Announce new Smart Scheduling and AI Content features',
+    status: 'active',
+    startDate: '2025-01-10',
+    endDate: '2025-02-10',
+    posts: posts.filter(p => !p.campaign).slice(0, 4),
+    metrics: { reach: 89700, engagement: 6.2, subscribers: 890, clicks: 5430, growth: 15.7 },
+    contentCards: []
+  }
+];
+
+const teamMembers = [
+  { id: 1, name: 'Alex Morgan', email: 'alex@socialflow.pro', role: 'Admin', avatar: 'avatar', status: 'online', lastActive: 'Now' },
+  { id: 2, name: 'Sarah Chen', email: 'sarah@socialflow.pro', role: 'Editor', avatar: 'user2', status: 'online', lastActive: 'Now' },
+  { id: 3, name: 'Marcus Johnson', email: 'marcus@socialflow.pro', role: 'Publisher', avatar: 'user3', status: 'away', lastActive: '25m ago' },
+  { id: 4, name: 'Emily Rodriguez', email: 'emily@socialflow.pro', role: 'Viewer', avatar: 'user4', status: 'offline', lastActive: '2h ago' },
+  { id: 5, name: 'David Kim', email: 'david@socialflow.pro', role: 'Editor', avatar: 'user5', status: 'online', lastActive: 'Now' }
+];
+
+const notifications = [
+  { id: 1, type: 'success', text: 'Post "New Year Campaign Launch" published successfully on Facebook and Instagram.', time: '5m ago', read: false },
+  { id: 2, type: 'warning', text: 'X (Twitter) token expires in 10 days. Please re-authorize to avoid disruptions.', time: '1h ago', read: false },
+  { id: 3, type: 'error', text: 'Post "Integration Tutorial" failed to publish on YouTube. API quota exceeded.', time: '3h ago', read: false },
+  { id: 4, type: 'info', text: 'Cancel910Gas Campaign reached 100K total reach milestone.', time: '5h ago', read: true },
+  { id: 5, type: 'info', text: 'Weekly analytics report is ready for download.', time: '1d ago', read: true }
+];
+
+const reports = [
+  { id: 1, name: 'Weekly Performance Report', period: 'Jan 13 - Jan 19, 2025', platforms: 'All', format: 'PDF', created: 'Jan 20, 2025' },
+  { id: 2, name: 'Cancel910Gas Campaign Report', period: 'Jan 15 - Jan 19, 2025', platforms: 'Facebook, X, Instagram', format: 'PDF', created: 'Jan 19, 2025' },
+  { id: 3, name: 'Platform Comparison Q4', period: 'Oct 1 - Dec 31, 2024', platforms: 'All', format: 'CSV', created: 'Jan 2, 2025' },
+  { id: 4, name: 'Engagement Analysis', period: 'Dec 1 - Dec 31, 2024', platforms: 'Instagram, TikTok', format: 'PDF', created: 'Dec 31, 2024' }
+];
+
+const libraryItems = [
+  { id: 1, type: 'image', url: 'https://picsum.photos/seed/lib1/400/400.jpg', name: 'campaign-hero.jpg', size: '2.4 MB' },
+  { id: 2, type: 'image', url: 'https://picsum.photos/seed/lib2/400/400.jpg', name: 'product-feature.png', size: '1.8 MB' },
+  { id: 3, type: 'video', url: 'https://picsum.photos/seed/lib3/400/400.jpg', name: 'tutorial-calendar.mp4', size: '24.6 MB' },
+  { id: 4, type: 'image', url: 'https://picsum.photos/seed/lib4/400/400.jpg', name: 'team-photo.jpg', size: '3.1 MB' },
+  { id: 5, type: 'image', url: 'https://picsum.photos/seed/lib5/400/400.jpg', name: 'infographic-stats.png', size: '890 KB' },
+  { id: 6, type: 'video', url: 'https://picsum.photos/seed/lib6/400/400.jpg', name: 'behind-scenes.mp4', size: '45.2 MB' },
+  { id: 7, type: 'image', url: 'https://picsum.photos/seed/lib7/400/400.jpg', name: 'carousel-slide-1.jpg', size: '1.2 MB' },
+  { id: 8, type: 'image', url: 'https://picsum.photos/seed/lib8/400/400.jpg', name: 'carousel-slide-2.jpg', size: '1.1 MB' },
+  { id: 9, type: 'image', url: 'https://picsum.photos/seed/lib9/400/400.jpg', name: 'carousel-slide-3.jpg', size: '1.3 MB' },
+  { id: 10, type: 'image', url: 'https://picsum.photos/seed/lib10/400/400.jpg', name: 'social-template.png', size: '560 KB' }
+];
+
+// ============ CHARTS STORE ============
+let charts = {};
+
+// ============ THEME ============
+function toggleTheme() {
+  state.theme = state.theme === 'dark' ? 'light' : 'dark';
+  applyTheme();
+  // Recreate charts with new theme colors
+  setTimeout(() => {
+    const activeView = state.currentView;
+    if (activeView === 'overview') createOverviewCharts();
+    if (activeView === 'analytics') createAnalyticsCharts();
+    if (activeView === 'campaigns') createCampaignChart();
+  }, 50);
+}
+
+function applyTheme() {
+  const html = document.documentElement;
+  const icon = document.getElementById('theme-icon');
+  if (state.theme === 'dark') {
+    html.classList.add('dark');
+    html.classList.remove('light');
+    icon.className = 'fa-solid fa-moon text-sm';
+  } else {
+    html.classList.remove('dark');
+    html.classList.add('light');
+    icon.className = 'fa-solid fa-sun text-sm';
+  }
+}
+
+// ============ NAVIGATION ============
+function showLanding() {
+  state.currentPage = 'landing';
+  document.getElementById('landing-page').classList.remove('hidden');
+  document.getElementById('dashboard-page').classList.add('hidden');
+  window.scrollTo(0, 0);
+}
+
+function showDashboard() {
+  state.currentPage = 'dashboard';
+  document.getElementById('landing-page').classList.add('hidden');
+  document.getElementById('dashboard-page').classList.remove('hidden');
+  switchView('overview');
+  window.scrollTo(0, 0);
+}
+
+function switchView(view) {
+  state.currentView = view;
+  // Hide all views
+  document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
+  // Show target
+  const target = document.getElementById('view-' + view);
+  if (target) target.classList.add('active');
+  // Update nav
+  document.querySelectorAll('.nav-item').forEach(n => {
+    n.classList.remove('nav-active', 'bg-primary/10', 'text-primary');
+  });
+  const navBtn = document.querySelector(`[data-nav="${view}"]`);
+  if (navBtn) {
+    navBtn.classList.add('nav-active', 'bg-primary/10', 'text-primary');
+  }
+  // Close mobile sidebar
+  closeSidebar();
+  // Render view-specific content
+  renderView(view);
+}
+
+function renderView(view) {
+  destroyCharts();
+  switch (view) {
+    case 'overview': renderOverview(); break;
+    case 'calendar': renderCalendar(); break;
+    case 'posts': renderPostsList(); break;
+    case 'library': renderLibrary(); break;
+    case 'campaigns': renderCampaigns(); break;
+    case 'analytics': renderAnalytics(); break;
+    case 'reports': renderReports(); break;
+    case 'accounts': renderAccounts(); break;
+    case 'team': renderTeam(); break;
+    case 'settings': renderSettings(); break;
+    case 'admin': renderAdmin(); break;
+  }
+}
+
+function destroyCharts() {
+  Object.values(charts).forEach(c => { if (c && c.destroy) c.destroy(); });
+  charts = {};
+}
+
+// ============ SIDEBAR ============
+function toggleSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebar-overlay');
+  state.sidebarOpen = !state.sidebarOpen;
+  if (state.sidebarOpen) {
+    sidebar.classList.add('open');
+    overlay.classList.add('active');
+  } else {
+    closeSidebar();
+  }
+}
+function closeSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebar-overlay');
+  sidebar.classList.remove('open');
+  overlay.classList.remove('active');
+  state.sidebarOpen = false;
+}
+
+// ============ OVERVIEW ============
+function renderOverview() {
+  // Recent posts
+  const recent = posts.filter(p => p.status === 'published').slice(0, 4);
+  document.getElementById('recent-posts-list').innerHTML = recent.map(p => `
+    <div class="flex items-center gap-3 p-3 rounded-lg hover:bg-white/5 transition-colors cursor-pointer">
+      ${p.hasMedia ? '<div class="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center shrink-0"><i class="fa-solid fa-image text-primary text-xs"></i></div>' : '<div class="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center shrink-0"><i class="fa-solid fa-font text-xs opacity-30"></i></div>'}
+      <div class="flex-1 min-w-0">
+        <div class="text-sm font-medium truncate">${p.title}</div>
+        <div class="flex items-center gap-1.5 mt-0.5">${p.platforms.map(pl => `<i class="${getPlatformIcon(pl)} text-xs" style="color:${getPlatformColor(pl)}"></i>`).join('')}</div>
+      </div>
+      <span class="status-published px-2 py-0.5 rounded text-[10px] font-medium shrink-0">Published</span>
+    </div>
+  `).join('');
+
+  // Upcoming
+  const upcoming = posts.filter(p => p.status === 'scheduled' || p.status === 'approved').slice(0, 4);
+  document.getElementById('upcoming-posts-list').innerHTML = upcoming.map(p => `
+    <div class="flex items-center gap-3 p-3 rounded-lg hover:bg-white/5 transition-colors cursor-pointer">
+      <div class="w-10 h-10 rounded-lg ${p.status === 'scheduled' ? 'bg-warning/10' : 'bg-primary/10'} flex items-center justify-center shrink-0">
+        <i class="fa-solid fa-clock ${p.status === 'scheduled' ? 'text-warning' : 'text-primary'} text-xs"></i>
+      </div>
+      <div class="flex-1 min-w-0">
+        <div class="text-sm font-medium truncate">${p.title}</div>
+        <div class="text-xs opacity-40 mt-0.5">${formatDate(p.date)}</div>
+      </div>
+      <span class="status-${p.status} px-2 py-0.5 rounded text-[10px] font-medium shrink-0 capitalize">${p.status}</span>
+    </div>
+  `).join('');
+
+  createOverviewCharts();
+}
+
+function createOverviewCharts() {
+  const isDark = state.theme === 'dark';
+  const gridColor = isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.06)';
+  const textColor = isDark ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.4)';
+
+  // Engagement line chart
+  const ctx1 = document.getElementById('chart-engagement-overview');
+  if (ctx1) {
+    charts.engagement = new Chart(ctx1, {
+      type: 'line',
+      data: {
+        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+        datasets: [
+          { label: 'Likes', data: [1200, 1900, 1700, 2400, 2100, 2800, 3200], borderColor: '#2563EB', backgroundColor: 'rgba(37,99,235,0.1)', fill: true, tension: 0.4, pointRadius: 3, pointHoverRadius: 6, borderWidth: 2 },
+          { label: 'Comments', data: [400, 600, 500, 800, 700, 950, 1100], borderColor: '#8B5CF6', backgroundColor: 'rgba(139,92,246,0.05)', fill: true, tension: 0.4, pointRadius: 3, pointHoverRadius: 6, borderWidth: 2 },
+          { label: 'Shares', data: [200, 350, 300, 500, 450, 600, 700], borderColor: '#06B6D4', backgroundColor: 'rgba(6,182,212,0.05)', fill: true, tension: 0.4, pointRadius: 3, pointHoverRadius: 6, borderWidth: 2 }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { color: gridColor }, ticks: { color: textColor, font: { size: 11 } } }, y: { grid: { color: gridColor }, ticks: { color: textColor, font: { size: 11 } } } }, interaction: { intersect: false, mode: 'index' } }
+    });
+  }
+
+  // Platform donut
+  const ctx2 = document.getElementById('chart-platform-donut');
+  if (ctx2) {
+    charts.donut = new Chart(ctx2, {
+      type: 'doughnut',
+      data: {
+        labels: ['Facebook', 'Instagram', 'X', 'TikTok', 'YouTube'],
+        datasets: [{ data: [28, 32, 15, 18, 7], backgroundColor: ['#1877F2', '#E4405F', '#1DA1F2', '#25F4EE', '#FF0000'], borderWidth: 0, spacing: 2 }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { position: 'bottom', labels: { color: textColor, padding: 12, usePointStyle: true, pointStyle: 'circle', font: { size: 11 } } } } }
+    });
+  }
+}
+
+// ============ CALENDAR ============
+function renderCalendar() {
+  const container = document.getElementById('calendar-grid');
+  const titleEl = document.getElementById('cal-title');
+
+  if (state.calView === 'week') {
+    renderWeekView(container, titleEl);
+  } else if (state.calView === 'month') {
+    renderMonthView(container, titleEl);
+  } else {
+    renderDayView(container, titleEl);
+  }
+}
+
+function renderWeekView(container, titleEl) {
+  const now = new Date();
+  const startOfWeek = new Date(now);
+  startOfWeek.setDate(now.getDate() - now.getDay() + 1 + state.calOffset * 7);
+  const endOfWeek = new Date(startOfWeek);
+  endOfWeek.setDate(startOfWeek.getDate() + 6);
+
+  titleEl.textContent = `${startOfWeek.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })} - ${endOfWeek.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}`;
+
+  const hours = [];
+  for (let h = 6; h <= 22; h++) hours.push(h);
+
+  const days = [];
+  for (let d = 0; d < 7; d++) {
+    const date = new Date(startOfWeek);
+    date.setDate(startOfWeek.getDate() + d);
+    days.push(date);
+  }
+
+  const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+  let html = '<div class="min-w-[800px]">';
+  // Header
+  html += '<div class="grid grid-cols-8 border-b dark:border-white/5 border-gray-200">';
+  html += '<div class="p-2 text-xs opacity-30 font-medium"></div>';
+  days.forEach((d, i) => {
+    const isToday = d.toDateString() === now.toDateString();
+    html += `<div class="p-2 text-center border-l dark:border-white/5 border-gray-200">
+      <div class="text-xs opacity-40">${dayNames[i]}</div>
+      <div class="text-sm font-semibold ${isToday ? 'w-7 h-7 rounded-full bg-primary text-white flex items-center justify-center mx-auto' : ''}">${d.getDate()}</div>
+    </div>`;
+  });
+  html += '</div>';
+
+  // Time slots
+  hours.forEach(h => {
+    html += '<div class="grid grid-cols-8 border-b dark:border-white/5 border-gray-200">';
+    html += `<div class="p-2 text-xs opacity-20 text-right pr-3" style="min-height:48px">${h === 0 ? '12 AM' : h < 12 ? h + ' AM' : h === 12 ? '12 PM' : (h - 12) + ' PM'}</div>`;
+    days.forEach((d, di) => {
+      const dateStr = d.toISOString().split('T')[0];
+      const hourPosts = posts.filter(p => {
+        const pd = new Date(p.date);
+        return pd.toISOString().split('T')[0] === dateStr && pd.getHours() === h && p.status !== 'failed';
+      });
+      html += `<div class="cal-slot p-1 border-l dark:border-white/5 border-gray-200" style="min-height:48px">`;
+      hourPosts.forEach(p => {
+        const pColor = getPlatformColor(p.platforms[0]);
+        html += `<div class="post-card-draggable px-1.5 py-1 rounded text-[10px] font-medium mb-0.5 cursor-pointer transition-all hover:opacity-80" style="background:${pColor}20;color:${pColor};border-left:2px solid ${pColor}" onclick="openCreatePost()" title="${p.title}">
+          <div class="font-semibold truncate">${p.title}</div>
+          <div class="opacity-60">${new Date(p.date).getMinutes() || '00'}min</div>
+        </div>`;
+      });
+      html += '</div>';
+    });
+    html += '</div>';
+  });
+  html += '</div>';
+  container.innerHTML = html;
+}
+
+function renderMonthView(container, titleEl) {
+  const now = new Date();
+  const baseDate = new Date(now.getFullYear(), now.getMonth() + state.calOffset, 1);
+  titleEl.textContent = baseDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
+  const firstDay = new Date(baseDate.getFullYear(), baseDate.getMonth(), 1);
+  let startDay = firstDay.getDay() - 1;
+  if (startDay < 0) startDay = 6;
+  const daysInMonth = new Date(baseDate.getFullYear(), baseDate.getMonth() + 1, 0).getDate();
+
+  const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  let html = '<div class="min-w-[600px]"><div class="grid grid-cols-7 border-b dark:border-white/5 border-gray-200">';
+  dayNames.forEach(d => { html += `<div class="p-2 text-center text-xs font-medium opacity-40">${d}</div>`; });
+  html += '</div><div class="grid grid-cols-7">';
+
+  for (let i = 0; i < startDay; i++) {
+    html += '<div class="p-2 border-b border-r dark:border-white/5 border-gray-200 min-h-[80px] opacity-20"></div>';
+  }
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateStr = `${baseDate.getFullYear()}-${String(baseDate.getMonth() + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    const dayPosts = posts.filter(p => p.date.startsWith(dateStr) && p.status !== 'failed');
+    const isToday = d === now.getDate() && baseDate.getMonth() === now.getMonth() && baseDate.getFullYear() === now.getFullYear();
+    html += `<div class="p-1.5 border-b border-r dark:border-white/5 border-gray-200 min-h-[80px]">
+      <div class="text-xs font-medium mb-1 ${isToday ? 'w-6 h-6 rounded-full bg-primary text-white flex items-center justify-center' : 'opacity-40'}">${d}</div>`;
+    dayPosts.slice(0, 3).forEach(p => {
+      const c = getPlatformColor(p.platforms[0]);
+      html += `<div class="text-[9px] font-medium px-1 py-0.5 rounded mb-0.5 truncate cursor-pointer hover:opacity-80" style="background:${c}20;color:${c}" onclick="openCreatePost()">${p.title}</div>`;
+    });
+    if (dayPosts.length > 3) html += `<div class="text-[9px] opacity-30 px-1">+${dayPosts.length - 3} more</div>`;
+    html += '</div>';
+  }
+  html += '</div></div>';
+  container.innerHTML = html;
+}
+
+function renderDayView(container, titleEl) {
+  const now = new Date();
+  const targetDate = new Date(now);
+  targetDate.setDate(now.getDate() + state.calOffset);
+  titleEl.textContent = targetDate.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+
+  const dateStr = targetDate.toISOString().split('T')[0];
+  const dayPosts = posts.filter(p => p.date.startsWith(dateStr) && p.status !== 'failed');
+
+  let html = '<div class="min-w-[400px] space-y-2">';
+  if (dayPosts.length === 0) {
+    html += '<div class="text-center py-16 opacity-30"><i class="fa-solid fa-calendar-xmark text-4xl mb-3 block"></i><p class="text-sm">No posts scheduled for this day</p></div>';
+  }
+  dayPosts.sort((a, b) => new Date(a.date) - new Date(b.date)).forEach(p => {
+    const time = new Date(p.date).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    const c = getPlatformColor(p.platforms[0]);
+    html += `<div class="glass rounded-xl p-4 flex items-center gap-4 hover:border-primary/30 transition-colors cursor-pointer" onclick="openCreatePost()">
+      <div class="text-center shrink-0 w-16">
+        <div class="font-display font-bold text-lg">${time}</div>
+      </div>
+      <div class="w-0.5 h-10 rounded-full" style="background:${c}"></div>
+      <div class="flex-1 min-w-0">
+        <div class="font-semibold text-sm">${p.title}</div>
+        <div class="text-xs opacity-40 mt-0.5 truncate">${p.caption}</div>
+        <div class="flex items-center gap-2 mt-1.5">${p.platforms.map(pl => `<i class="${getPlatformIcon(pl)} text-xs" style="color:${getPlatformColor(pl)}"></i>`).join('')}</div>
+      </div>
+      <span class="status-${p.status} px-2 py-0.5 rounded text-[10px] font-medium capitalize shrink-0">${p.status}</span>
+    </div>`;
+  });
+  html += '</div>';
+  container.innerHTML = html;
+}
+
+function setCalView(v) {
+  state.calView = v;
+  state.calOffset = 0;
+  document.querySelectorAll('.cal-view-btn').forEach(b => {
+    b.classList.remove('bg-primary', 'text-white');
+  });
+  document.querySelector(`[data-calview="${v}"]`).classList.add('bg-primary', 'text-white');
+  renderCalendar();
+}
+function calPrev() { state.calOffset--; renderCalendar(); }
+function calNext() { state.calOffset++; renderCalendar(); }
+
+// ============ POSTS ============
+function renderPostsList() {
+  const filter = document.getElementById('posts-filter')?.value || 'all';
+  const filtered = filter === 'all' ? posts : posts.filter(p => p.status === filter);
+  document.getElementById('posts-table-body').innerHTML = filtered.map(p => `
+    <tr class="border-b dark:border-white/5 border-gray-200 hover:bg-white/3 transition-colors">
+      <td class="px-4 py-3">
+        <div class="flex items-center gap-3">
+          ${p.hasMedia ? '<div class="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center shrink-0"><i class="fa-solid fa-image text-primary text-xs"></i></div>' : '<div class="w-9 h-9 rounded-lg bg-white/5 flex items-center justify-center shrink-0"><i class="fa-solid fa-font text-xs opacity-20"></i></div>'}
+          <div class="min-w-0">
+            <div class="font-medium text-sm truncate max-w-[200px]">${p.title}</div>
+            <div class="text-xs opacity-30 truncate max-w-[200px]">${p.caption}</div>
+          </div>
+        </div>
+      </td>
+      <td class="px-4 py-3 hidden md:table-cell">
+        <div class="flex items-center gap-1.5">${p.platforms.map(pl => `<i class="${getPlatformIcon(pl)} text-sm" style="color:${getPlatformColor(pl)}" title="${pl}"></i>`).join('')}</div>
+      </td>
+      <td class="px-4 py-3"><span class="status-${p.status} px-2 py-0.5 rounded text-[10px] font-medium capitalize">${p.status}</span></td>
+      <td class="px-4 py-3 text-xs opacity-50 hidden lg:table-cell">${formatDate(p.date)}</td>
+      <td class="px-4 py-3 text-right">
+        <div class="flex items-center justify-end gap-1">
+          <button class="p-1.5 rounded hover:bg-white/5 transition-colors" title="Edit" onclick="openCreatePost()"><i class="fa-solid fa-pen text-xs opacity-40"></i></button>
+          <button class="p-1.5 rounded hover:bg-white/5 transition-colors" title="Duplicate" onclick="showToast('Post duplicated','success')"><i class="fa-solid fa-copy text-xs opacity-40"></i></button>
+          <button class="p-1.5 rounded hover:bg-white/5 transition-colors" title="Delete" onclick="showToast('Post deleted','danger')"><i class="fa-solid fa-trash text-xs opacity-40 hover:text-danger"></i></button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+// ============ LIBRARY ============
+function renderLibrary() {
+  document.getElementById('library-grid').innerHTML = libraryItems.map(item => `
+    <div class="glass rounded-xl overflow-hidden group cursor-pointer hover:-translate-y-0.5 transition-transform">
+      <div class="aspect-square relative overflow-hidden">
+        <img src="${item.url}" alt="${item.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy">
+        <div class="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors flex items-center justify-center">
+          <div class="opacity-0 group-hover:opacity-100 transition-opacity flex gap-2">
+            <button class="w-8 h-8 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center text-white hover:bg-white/30 transition-colors" title="View"><i class="fa-solid fa-eye text-xs"></i></button>
+            <button class="w-8 h-8 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center text-white hover:bg-white/30 transition-colors" title="Download"><i class="fa-solid fa-download text-xs"></i></button>
+          </div>
+        </div>
+        ${item.type === 'video' ? '<div class="absolute top-2 left-2 px-1.5 py-0.5 rounded bg-black/60 text-white text-[10px] font-medium"><i class="fa-solid fa-play mr-1"></i>Video</div>' : ''}
+      </div>
+      <div class="p-3">
+        <div class="text-xs font-medium truncate">${item.name}</div>
+        <div class="text-[10px] opacity-30 mt-0.5">${item.size}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ============ CAMPAIGNS ============
+function renderCampaigns() {
+  const grid = document.getElementById('campaigns-grid');
+  grid.innerHTML = campaigns.map(c => `
+    <div class="glass rounded-2xl overflow-hidden">
+      <div class="p-5 border-b dark:border-white/5 border-gray-200">
+        <div class="flex items-start justify-between mb-2">
+          <div>
+            <h3 class="font-display font-semibold text-lg">${c.name}</h3>
+            <p class="text-sm opacity-50 mt-0.5">${c.goal}</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[10px] font-semibold capitalize ${c.status === 'active' ? 'bg-success/10 text-success' : 'bg-white/5 opacity-40'}">${c.status}</span>
+        </div>
+        <div class="flex items-center gap-4 text-xs opacity-40 mt-3">
+          <span><i class="fa-regular fa-calendar mr-1"></i>${c.startDate} — ${c.endDate}</span>
+          <span><i class="fa-solid fa-pen-to-square mr-1"></i>${c.posts.length} posts</span>
+        </div>
+      </div>
+      <!-- Campaign metrics -->
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-px dark:bg-white/5 bg-gray-200">
+        <div class="dark:bg-surface-dark-2 bg-white p-4 text-center">
+          <div class="text-xs opacity-40">Reach</div>
+          <div class="font-display font-bold text-lg mt-1">${formatNumber(c.metrics.reach)}</div>
+        </div>
+        <div class="dark:bg-surface-dark-2 bg-white p-4 text-center">
+          <div class="text-xs opacity-40">Engagement</div>
+          <div class="font-display font-bold text-lg mt-1">${c.metrics.engagement}%</div>
+        </div>
+        <div class="dark:bg-surface-dark-2 bg-white p-4 text-center">
+          <div class="text-xs opacity-40">Subscribers</div>
+          <div class="font-display font-bold text-lg mt-1">${formatNumber(c.metrics.subscribers)}</div>
+        </div>
+        <div class="dark:bg-surface-dark-2 bg-white p-4 text-center">
+          <div class="text-xs opacity-40">Clicks</div>
+          <div class="font-display font-bold text-lg mt-1">${formatNumber(c.metrics.clicks)}</div>
+        </div>
+        <div class="dark:bg-surface-dark-2 bg-white p-4 text-center col-span-2 lg:col-span-1">
+          <div class="text-xs opacity-40">Growth</div>
+          <div class="font-display font-bold text-lg mt-1 text-success">+${c.metrics.growth}%</div>
+        </div>
+      </div>
+      <!-- Content cards for Cancel910Gas -->
+      ${c.contentCards.length > 0 ? `
+      <div class="p-5">
+        <h4 class="font-display font-semibold text-sm mb-3">Campaign Content</h4>
+        <div class="grid sm:grid-cols-2 gap-3">
+          ${c.contentCards.map(card => {
+            const pl = platforms.find(p => p.id === card.platform);
+            return `<div class="rounded-xl border dark:border-white/5 border-gray-200 p-4 hover:border-primary/30 transition-colors">
+              <div class="flex items-center gap-2 mb-2">
+                <i class="${pl.icon}" style="color:${pl.color}"></i>
+                <span class="text-xs font-semibold">${pl.name}</span>
+                <span class="ml-auto status-${card.status} px-1.5 py-0.5 rounded text-[9px] font-medium capitalize">${card.status}</span>
+              </div>
+              <div class="text-xs font-medium opacity-60 mb-1">${card.type}</div>
+              <p class="text-xs opacity-40 leading-relaxed">${card.text}</p>
+            </div>`;
+          }).join('')}
+        </div>
+        ${c.id === 'cancel910gas' ? `<div class="mt-4"><canvas id="chart-campaign-${c.id}" height="120"></canvas></div>` : ''}
+      </div>` : ''}
+    </div>
+  `).join('');
+
+  if (campaigns.find(c => c.id === 'cancel910gas')) {
+    setTimeout(createCampaignChart, 50);
+  }
+}
+
+function createCampaignChart() {
+  const ctx = document.getElementById('chart-campaign-cancel910gas');
+  if (!ctx) return;
+  const isDark = state.theme === 'dark';
+  const gridColor = isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.06)';
+  const textColor = isDark ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.4)';
+  charts.campaign = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Facebook', 'X', 'Instagram', 'TikTok'],
+      datasets: [
+        { label: 'Reach', data: [45000, 28000, 52000, 17500], backgroundColor: ['#1877F280', '#1DA1F280', '#E4405F80', '#25F4EE80'], borderRadius: 6, borderSkipped: false },
+        { label: 'Engagement', data: [3200, 4100, 5800, 1900], backgroundColor: ['#1877F2', '#1DA1F2', '#E4405F', '#25F4EE'], borderRadius: 6, borderSkipped: false }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: textColor, font: { size: 11 }, usePointStyle: true, pointStyle: 'circle' } } }, scales: { x: { grid: { display: false }, ticks: { color: textColor, font: { size: 11 } } }, y: { grid: { color: gridColor }, ticks: { color: textColor, font: { size: 11 } } } } }
+  });
+}
+
+// ============ ANALYTICS ============
+function renderAnalytics() {
+  createAnalyticsCharts();
+}
+
+function createAnalyticsCharts() {
+  const isDark = state.theme === 'dark';
+  const gridColor = isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.06)';
+  const textColor = isDark ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.4)';
+
+  // Follower Growth
+  const ctx1 = document.getElementById('chart-follower-growth');
+  if (ctx1) {
+    const labels = Array.from({length: 30}, (_, i) => `Jan ${i + 1}`);
+    const data = Array.from({length: 30}, (_, i) => 68000 + Math.floor(i * 210 + Math.sin(i * 0.5) * 800));
+    charts.followerGrowth = new Chart(ctx1, {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [{
+          label: 'Total Followers',
+          data,
+          borderColor: '#10B981',
+          backgroundColor: (context) => {
+            const chart = context.chart;
+            const {ctx: c, chartArea} = chart;
+            if (!chartArea) return 'rgba(16,185,129,0.1)';
+            const gradient = c.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+            gradient.addColorStop(0, 'rgba(16,185,129,0.2)');
+            gradient.addColorStop(1, 'rgba(16,185,129,0)');
+            return gradient;
+          },
+          fill: true, tension: 0.4, pointRadius: 0, pointHoverRadius: 5, borderWidth: 2.5
+        }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false }, ticks: { color: textColor, font: { size: 10 }, maxTicksLimit: 10 } }, y: { grid: { color: gridColor }, ticks: { color: textColor, font: { size: 10 }, callback: v => (v/1000).toFixed(0) + 'K' } } }, interaction: { intersect: false, mode: 'index' } }
+    });
+  }
+
+  // Reach by Platform (bar)
+  const ctx2 = document.getElementById('chart-reach-platform');
+  if (ctx2) {
+    charts.reachPlatform = new Chart(ctx2, {
+      type: 'bar',
+      data: {
+        labels: ['Facebook', 'Instagram', 'X', 'TikTok', 'YouTube'],
+        datasets: [
+          { label: 'Reach', data: [45200, 67800, 23400, 89100, 34500], backgroundColor: ['#1877F2CC', '#E4405FCC', '#1DA1F2CC', '#25F4EECC', '#FF0000CC'], borderRadius: 8, borderSkipped: false },
+          { label: 'Impressions', data: [89000, 124000, 41200, 156000, 67800], backgroundColor: ['#1877F244', '#E4405F44', '#1DA1F244', '#25F4EE44', '#FF000044'], borderRadius: 8, borderSkipped: false }
+        ]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: textColor, font: { size: 11 }, usePointStyle: true, pointStyle: 'circle' } } }, scales: { x: { grid: { display: false }, ticks: { color: textColor, font: { size: 11 } } }, y: { grid: { color: gridColor }, ticks: { color: textColor, font: { size: 11 }, callback: v => (v/1000).toFixed(0) + 'K' } } } }
+    });
+  }
+
+  // Content Type (donut)
+  const ctx3 = document.getElementById('chart-content-type');
+  if (ctx3) {
+    charts.contentType = new Chart(ctx3, {
+      type: 'doughnut',
+      data: {
+        labels: ['Images', 'Videos', 'Carousels', 'Text Only', 'Stories'],
+        datasets: [{ data: [35, 25, 18, 12, 10], backgroundColor: ['#2563EB', '#8B5CF6', '#06B6D4', '#64748B', '#F59E0B'], borderWidth: 0, spacing: 3 }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, cutout: '65%', plugins: { legend: { position: 'bottom', labels: { color: textColor, padding: 10, usePointStyle: true, pointStyle: 'circle', font: { size: 10 } } } } }
+    });
+  }
+
+  // CTR Trend
+  const ctx4 = document.getElementById('chart-ctr-trend');
+  if (ctx4) {
+    const ctrLabels = Array.from({length: 14}, (_, i) => `Jan ${i + 10}`);
+    const ctrData = Array.from({length: 14}, (_, i) => (2.5 + Math.sin(i * 0.6) * 0.8 + Math.random() * 0.3).toFixed(2));
+    charts.ctrTrend = new Chart(ctx4, {
+      type: 'line',
+      data: {
+        labels: ctrLabels,
+        datasets: [{
+          label: 'CTR %',
+          data: ctrData,
+          borderColor: '#F59E0B',
+          backgroundColor: 'rgba(245,158,11,0.1)',
+          fill: true, tension: 0.4, pointRadius: 3, pointHoverRadius: 6, pointBackgroundColor: '#F59E0B', borderWidth: 2.5
+        }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false }, ticks: { color: textColor, font: { size: 10 }, maxTicksLimit: 7 } }, y: { grid: { color: gridColor }, ticks: { color: textColor, font: { size: 10 }, callback: v => v + '%' } }, interaction: { intersect: false, mode: 'index' } }
+    });
+  }
+}
+
+// ============ REPORTS ============
+function renderReports() {
+  document.getElementById('reports-table-body').innerHTML = reports.map(r => `
+    <tr class="border-b dark:border-white/5 border-gray-200 hover:bg-white/3 transition-colors">
+      <td class="px-4 py-3 font-medium text-sm">${r.name}</td>
+      <td class="px-4 py-3 text-xs opacity-50 hidden md:table-cell">${r.period}</td>
+      <td class="px-4 py-3 text-xs opacity-50 hidden lg:table-cell">${r.platforms}</td>
+      <td class="px-4 py-3"><span class="px-2 py-0.5 rounded text-[10px] font-semibold ${r.format === 'PDF' ? 'bg-danger/10 text-danger' : 'bg-success/10 text-success'}">${r.format}</span></td>
+      <td class="px-4 py-3 text-xs opacity-40 hidden sm:table-cell">${r.created}</td>
+      <td class="px-4 py-3 text-right">
+        <div class="flex items-center justify-end gap-1">
+          <button onclick="showToast('Report downloaded as ${r.format}','success')" class="p-1.5 rounded hover:bg-white/5 transition-colors" title="Download"><i class="fa-solid fa-download text-xs opacity-40"></i></button>
+          <button onclick="showToast('Report shared via email','success')" class="p-1.5 rounded hover:bg-white/5 transition-colors" title="Share"><i class="fa-solid fa-share-nodes text-xs opacity-40"></i></button>
+          <button onclick="showToast('Report deleted','danger')" class="p-1.5 rounded hover:bg-white/5 transition-colors" title="Delete"><i class="fa-solid fa-trash text-xs opacity-40"></i></button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function generateReport() {
+  const name = 'Report - ' + new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  reports.unshift({ id: reports.length + 1, name, period: 'Jan 13 - Jan 20, 2025', platforms: 'All', format: 'PDF', created: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) });
+  renderReports();
+  showToast('New report generated successfully', 'success');
+}
+
+// ============ ACCOUNTS ============
+function renderAccounts() {
+  document.getElementById('accounts-grid').innerHTML = socialAccounts.map(acc => {
+    const pl = platforms.find(p => p.id === acc.platform);
+    const healthColor = acc.health === 'good' ? 'text-success' : acc.health === 'warning' ? 'text-warning' : 'text-danger';
+    const healthBg = acc.health === 'good' ? 'bg-success/10' : acc.health === 'warning' ? 'bg-warning/10' : 'bg-danger/10';
+    const statusColor = acc.status === 'connected' ? 'text-success' : 'text-danger';
+    return `
+    <div class="glass rounded-xl p-5 hover:border-primary/30 transition-colors">
+      <div class="flex items-start justify-between mb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-xl ${pl.bgColor} flex items-center justify-center">
+            <i class="${pl.icon} ${pl.textColor} text-xl"></i>
+          </div>
+          <div>
+            <div class="font-semibold text-sm">${acc.name}</div>
+            <div class="text-xs opacity-40">${acc.handle}</div>
+          </div>
+        </div>
+        <span class="w-2.5 h-2.5 rounded-full ${acc.status === 'connected' ? 'bg-success' : 'bg-danger'}" title="${acc.status}"></span>
+      </div>
+      <div class="space-y-2 text-xs">
+        <div class="flex justify-between"><span class="opacity-40">Followers</span><span class="font-medium">${acc.followers}</span></div>
+        <div class="flex justify-between"><span class="opacity-40">API</span><span class="font-medium">${acc.api}</span></div>
+        <div class="flex justify-between"><span class="opacity-40">Token Expiry</span><span class="font-medium ${acc.health === 'error' ? 'text-danger' : ''}">${acc.tokenExpiry}</span></div>
+        <div class="flex justify-between items-center"><span class="opacity-40">Health</span><span class="px-2 py-0.5 rounded text-[10px] font-semibold ${healthBg} ${healthColor} capitalize">${acc.health}</span></div>
+      </div>
+      <div class="flex gap-2 mt-4">
+        ${acc.status === 'connected' ? `<button onclick="showToast('Account refreshed','success')" class="flex-1 py-2 rounded-lg border dark:border-white/10 border-gray-200 text-xs font-medium hover:bg-white/5 transition-colors">Refresh</button><button onclick="showToast('Account disconnected','danger')" class="flex-1 py-2 rounded-lg border dark:border-white/10 border-gray-200 text-xs font-medium text-danger hover:bg-danger/5 transition-colors">Disconnect</button>` :
+        `<button onclick="showToast('Reconnecting ${pl.name}...','info')" class="flex-1 py-2 rounded-lg bg-primary text-white text-xs font-medium hover:bg-primary-dark transition-colors">Reconnect</button>`}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ============ TEAM ============
+function renderTeam() {
+  document.getElementById('team-grid').innerHTML = teamMembers.map(m => {
+    const statusColor = m.status === 'online' ? 'bg-success' : m.status === 'away' ? 'bg-warning' : 'bg-gray-400';
+    return `
+    <div class="glass rounded-xl p-5">
+      <div class="flex items-start justify-between mb-3">
+        <div class="flex items-center gap-3">
+          <div class="relative">
+            <img src="https://picsum.photos/seed/${m.avatar}/48/48.jpg" class="w-11 h-11 rounded-full" alt="${m.name}">
+            <span class="absolute bottom-0 right-0 w-3 h-3 rounded-full ${statusColor} border-2 dark:border-surface-dark-2 border-white"></span>
+          </div>
+          <div>
+            <div class="font-semibold text-sm">${m.name}</div>
+            <div class="text-xs opacity-40">${m.email}</div>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center justify-between text-xs">
+        <span class="px-2 py-0.5 rounded bg-white/5 font-medium">${m.role}</span>
+        <span class="opacity-30">Active ${m.lastActive}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ============ SETTINGS ============
+function setSettingsTab(tab) {
+  state.settingsTab = tab;
+  document.querySelectorAll('.settings-tab').forEach(t => {
+    t.classList.remove('bg-primary/10', 'text-primary');
+    t.classList.add('hover:bg-white/5');
+  });
+  document.querySelector(`.settings-tab[onclick="setSettingsTab('${tab}')"]`).classList.add('bg-primary/10', 'text-primary');
+  document.querySelector(`.settings-tab[onclick="setSettingsTab('${tab}')"]`).classList.remove('hover:bg-white/5');
+  renderSettings();
+}
+
+function renderSettings() {
+  const content = document.getElementById('settings-content');
+  switch (state.settingsTab) {
+    case 'profile':
+      content.innerHTML = `
+        <h3 class="font-display font-semibold text-lg mb-4">Profile Settings</h3>
+        <div class="flex items-center gap-4 mb-6">
+          <img src="https://picsum.photos/seed/avatar/80/80.jpg" class="w-16 h-16 rounded-full" alt="Avatar">
+          <div>
+            <button class="px-4 py-2 rounded-lg border dark:border-white/10 border-gray-200 text-sm font-medium hover:bg-white/5 transition-colors">Change Avatar</button>
+            <p class="text-xs opacity-30 mt-1">JPG, PNG up to 2MB</p>
+          </div>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div><label class="block text-sm font-medium mb-1.5">First Name</label><input type="text" value="Alex" class="w-full px-4 py-2.5 rounded-lg dark:bg-white/5 bg-gray-100 border dark:border-white/10 border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"></div>
+          <div><label class="block text-sm font-medium mb-1.5">Last Name</label><input type="text" value="Morgan" class="w-full px-4 py-2.5 rounded-lg dark:bg-white/5 bg-gray-100 border dark:border-white/10 border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"></div>
+          <div><label class="block text-sm font-medium mb-1.5">Email</label><input type="email" value="alex@socialflow.pro" class="w-full px-4 py-2.5 rounded-lg dark:bg-white/5 bg-gray-100 border dark:border-white/10 border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"></div>
+          <div><label class="block text-sm font-medium mb-1.5">Timezone</label><select class="w-full px-4 py-2.5 rounded-lg dark:bg-white/5 bg-gray-100 border dark:border-white/10 border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"><option>UTC-5 (Eastern)</option><option>UTC-8 (Pacific)</option><option>UTC+0 (GMT)</option></select></div>
+        </div>
+        <div class="mt-4"><label class="block text-sm font-medium mb-1.5">Bio</label><textarea rows="3" class="w-full px-4 py-2.5 rounded-lg dark:bg-white/5 bg-gray-100 border dark:border-white/10 border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 resize-none">Social media manager and content strategist.</textarea></div>
+        <div class="flex justify-end mt-6"><button onclick="showToast('Profile updated successfully','success')" class="px-6 py-2.5 rounded-lg bg-primary text-white text-sm font-semibold hover:bg-primary-dark transition-colors">Save Changes</button></div>`;
+      break;
+    case 'notifications':
+      content.innerHTML = `
+        <h3 class="font-display font-semibold text-lg mb-4">Notification Preferences</h3>
+        <div class="space-y-4">
+          ${[['Post published successfully', true], ['Post failed to publish', true], ['Token expiry warnings', true], ['Team member activity', false], ['Weekly analytics digest', true], ['Campaign milestones', true], ['New feature announcements', false], ['Marketing emails', false]].map(([label, checked]) => `
+            <div class="flex items-center justify-between p-3 rounded-lg hover:bg-white/5 transition-colors">
+              <span class="text-sm">${label}</span>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" class="sr-only peer" ${checked ? 'checked' : ''}>
+                <div class="w-10 h-5.5 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4.5 after:w-4.5 after:transition-all peer-checked:bg-primary" style="height:22px"></div>
+              </label>
+            </div>
+          `).join('')}
+        </div>`;
+      break;
+    case 'billing':
+      content.innerHTML = `
+        <h3 class="font-display font-semibold text-lg mb-4">Billing & Subscription</h3>
+        <div class="glass rounded-xl p-4 mb-4 flex items-center justify-between">
+          <div><div class="font-semibold">Professional Plan</div><div class="text-sm opacity-40">$49/month, billed monthly</div></div>
+          <span class="px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold">Active</span>
+        </div>
+        <div class="space-y-2 text-sm mb-6">
+          <div class="flex justify-between p-2"><span class="opacity-40">Next billing date</span><span>Feb 1, 2025</span></div>
+          <div class="flex justify-between p-2"><span class="opacity-40">Payment method</span><span>Visa ending 4242</span></div>
+          <div class="flex justify-between p-2"><span class="opacity-40">Social accounts</span><span>5 / 15</span></div>
+          <div class="flex justify-between p-2"><span class="opacity-40">Team members</span><span>3 / 5</span></div>
+        </div>
+        <button onclick="showToast('Redirecting to billing portal...','info')" class="px-6 py-2.5 rounded-lg border dark:border-white/10 border-gray-200 text-sm font-medium hover:bg-white/5 transition-colors">Manage Billing</button>`;
+      break;
+    case 'security':
+      content.innerHTML = `
+        <h3 class="font-display font-semibold text-lg mb-4">Security</h3>
+        <div class="space-y-4">
+          <div class="glass rounded-xl p-4">
+            <div class="flex items-center justify-between mb-2"><span class="font-medium text-sm">Password</span><button onclick="showToast('Password reset email sent','success')" class="text-xs text-primary hover:underline">Change Password</button></div>
+            <p class="text-xs opacity-40">Last changed 30 days ago</p>
+          </div>
+          <div class="glass rounded-xl p-4">
+            <div class="flex items-center justify-between"><div><span class="font-medium text-sm">Two-Factor Authentication</span><p class="text-xs opacity-40 mt-0.5">Add an extra layer of security</p></div><button onclick="showToast('2FA setup initiated','info')" class="px-4 py-2 rounded-lg bg-primary text-white text-xs font-semibold">Enable</button></div>
+          </div>
+          <div class="glass rounded-xl p-4">
+            <div class="flex items-center justify-between"><div><span class="font-medium text-sm">Active Sessions</span><p class="text-xs opacity-40 mt-0.5">2 active sessions</p></div><button onclick="showToast('All other sessions terminated','success')" class="px-4 py-2 rounded-lg border dark:border-white/10 border-gray-200 text-xs font-medium hover:bg-white/5">Revoke All</button></div>
+          </div>
+        </div>`;
+      break;
+  }
+}
+
+// ============ ADMIN ============
+function setAdminTab(tab) {
+  state.adminTab = tab;
+  document.querySelectorAll('.admin-tab').forEach(t => {
+    t.classList.remove('border-primary', 'text-primary');
+    t.classList.add('border-transparent', 'opacity-50');
+  });
+  const active = document.querySelector(`.admin-tab[onclick="setAdminTab('${tab}')"]`);
+  if (active) {
+    active.classList.add('border-primary', 'text-primary');
+    active.classList.remove('border-transparent', 'opacity-50');
+  }
+  renderAdmin();
+}
+
+function renderAdmin() {
+  const content = document.getElementById('admin-content');
+  switch (state.adminTab) {
+    case 'users':
+      content.innerHTML = `
+        <div class="overflow-x-auto"><table class="w-full text-sm">
+          <thead><tr class="border-b dark:border-white/5 border-gray-200">
+            <th class="text-left px-3 py-2 font-medium text-xs opacity-40">User</th>
+            <th class="text-left px-3 py-2 font-medium text-xs opacity-40">Plan</th>
+            <th class="text-left px-3 py-2 font-medium text-xs opacity-40">Status</th>
+            <th class="text-left px-3 py-2 font-medium text-xs opacity-40">Posts</th>
+            <th class="text-left px-3 py-2 font-medium text-xs opacity-40">Joined</th>
+            <th class="text-right px-3 py-2 font-medium text-xs opacity-40">Actions</th>
+          </tr></thead>
+          <tbody>
+            ${[['Alex Morgan', 'Enterprise', 'Active', 1240, 'Sep 2024'], ['Sarah Chen', 'Professional', 'Active', 856, 'Oct 2024'], ['Marcus Johnson', 'Starter', 'Active', 234, 'Nov 2024'], ['Emily Rodriguez', 'Professional', 'Suspended', 567, 'Dec 2024'], ['David Kim', 'Starter', 'Active', 89, 'Jan 2025']].map(([name, plan, status, posts, joined]) => `
+              <tr class="border-b dark:border-white/5 border-gray-200">
+                <td class="px-3 py-2.5 font-medium">${name}</td>
+                <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded text-[10px] font-medium ${plan === 'Enterprise' ? 'bg-accent/10 text-accent' : plan === 'Professional' ? 'bg-primary/10 text-primary' : 'bg-white/5'}">${plan}</span></td>
+                <td class="px-3 py-2.5"><span class="w-2 h-2 rounded-full inline-block ${status === 'Active' ? 'bg-success' : 'bg-danger'} mr-1.5"></span>${status}</td>
+                <td class="px-3 py-2.5 opacity-60">${posts}</td>
+                <td class="px-3 py-2.5 opacity-40">${joined}</td>
+                <td class="px-3 py-2.5 text-right"><button class="text-xs opacity-40 hover:opacity-100">Edit</button></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table></div>`;
+      break;
+    case 'subscriptions':
+      content.innerHTML = `
+        <div class="grid grid-cols-3 gap-4 mb-4">
+          <div class="rounded-xl bg-primary/10 p-4 text-center"><div class="text-2xl font-display font-bold text-primary">847</div><div class="text-xs opacity-40 mt-1">Active Subscriptions</div></div>
+          <div class="rounded-xl bg-accent/10 p-4 text-center"><div class="text-2xl font-display font-bold text-accent">$28.4K</div><div class="text-xs opacity-40 mt-1">Monthly Revenue</div></div>
+          <div class="rounded-xl bg-success/10 p-4 text-center"><div class="text-2xl font-display font-bold text-success">94.2%</div><div class="text-xs opacity-40 mt-1">Retention Rate</div></div>
+        </div>
+        <div class="text-sm opacity-40">Subscription distribution chart would render here with Chart.js.</div>`;
+      break;
+    case 'api':
+      content.innerHTML = `
+        <div class="space-y-3">
+          ${[['Facebook Graph API', '12ms', '99.9%', '2,450', 'healthy'], ['Instagram Graph API', '18ms', '99.8%', '1,890', 'healthy'], ['X API v2', '45ms', '98.5%', '3,200', 'warning'], ['TikTok API', '—', '0%', '0', 'error'], ['YouTube Data API', '22ms', '99.7%', '890', 'healthy']].map(([name, latency, uptime, calls, health]) => `
+            <div class="flex items-center justify-between p-3 rounded-lg hover:bg-white/5 transition-colors">
+              <div class="flex items-center gap-3">
+                <span class="w-2 h-2 rounded-full ${health === 'healthy' ? 'bg-success' : health === 'warning' ? 'bg-warning' : 'bg-danger'}"></span>
+                <span class="text-sm font-medium">${name}</span>
+              </div>
+              <div class="flex items-center gap-6 text-xs">
+                <span class="opacity-40 w-16 text-right">${latency}</span>
+                <span class="opacity-40 w-16 text-right">${uptime}</span>
+                <span class="opacity-40 w-16 text-right">${calls}/hr</span>
+              </div>
+            </div>
+          `).join('')}
+        </div>`;
+      break;
+    case 'audit':
+      content.innerHTML = `
+        <div class="space-y-2">
+          ${[['Jan 20, 14:32', 'Alex Morgan', 'Post published', 'Cancel910Gas - Facebook Post'], ['Jan 20, 14:31', 'System', 'Token refresh', 'X API token refreshed'], ['Jan 20, 13:45', 'Sarah Chen', 'Post created', 'Tips for Better Engagement'], ['Jan 20, 12:00', 'System', 'Report generated', 'Weekly Performance Report'], ['Jan 20, 10:15', 'Marcus Johnson', 'Account connected', 'YouTube account linked'], ['Jan 19, 16:42', 'System', 'Post failed', 'Integration Tutorial - YouTube'], ['Jan 19, 15:00', 'Alex Morgan', 'Settings changed', 'Notification preferences updated']].map(([time, user, action, detail]) => `
+            <div class="flex items-start gap-3 p-3 rounded-lg hover:bg-white/5 transition-colors text-sm">
+              <div class="text-xs opacity-30 shrink-0 w-28">${time}</div>
+              <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0 text-xs font-bold text-primary">${user[0]}</div>
+              <div class="flex-1 min-w-0">
+                <div class="font-medium">${action} <span class="opacity-40 font-normal">by ${user}</span></div>
+                <div class="text-xs opacity-30 truncate">${detail}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>`;
+      break;
+    case 'rate':
+      content.innerHTML = `
+        <div class="space-y-4">
+          ${[['Facebook Graph API', 2450, 5000], ['Instagram Graph API', 1890, 5000], ['X API v2', 3200, 5000], ['TikTok API', 0, 1000], ['YouTube Data API', 890, 10000]].map(([name, used, limit]) => {
+            const pct = Math.round((used / limit) * 100);
+            const color = pct > 80 ? 'bg-danger' : pct > 50 ? 'bg-warning' : 'bg-success';
+            return `<div>
+              <div class="flex justify-between text-sm mb-1.5"><span class="font-medium">${name}</span><span class="opacity-40">${used.toLocaleString()} / ${limit.toLocaleString()} <span class="text-xs">(${pct}%)</span></span></div>
+              <div class="h-2 rounded-full dark:bg-white/5 bg-gray-200 overflow-hidden"><div class="${color} h-full rounded-full transition-all" style="width:${pct}%"></div></div>
+            </div>`;
+          }).join('')}
+        </div>`;
+      break;
+  }
+}
+
+// ============ MODALS ============
+function openCreatePost() {
+  const modal = document.getElementById('create-post-modal');
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+  document.body.style.overflow = 'hidden';
+  // Render platform selectors
+  document.getElementById('platform-select').innerHTML = platforms.map(p => `
+    <button type="button" onclick="togglePlatform('${p.id}')" class="platform-btn flex items-center gap-2 px-3 py-2 rounded-lg border dark:border-white/10 border-gray-200 text-sm transition-all hover:border-primary/50" data-platform="${p.id}">
+      <i class="${p.icon}" style="color:${p.color}"></i>
+      <span>${p.name}</span>
+    </button>
+  `).join('');
+  // Set default date/time
+  const now = new Date();
+  now.setDate(now.getDate() + 1);
+  document.getElementById('post-date').value = now.toISOString().split('T')[0];
+  document.getElementById('post-time').value = '10:00';
+}
+
+function closeCreatePost() {
+  const modal = document.getElementById('create-post-modal');
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+  document.body.style.overflow = '';
+  // Reset form
+  document.getElementById('post-title').value = '';
+  document.getElementById('post-caption').value = '';
+  document.getElementById('post-hashtags').value = '';
+  document.getElementById('media-preview').innerHTML = '';
+  state.selectedPlatforms = [];
+  updateCharCount();
+}
+
+function togglePlatform(id) {
+  const idx = state.selectedPlatforms.indexOf(id);
+  if (idx > -1) state.selectedPlatforms.splice(idx, 1);
+  else state.selectedPlatforms.push(id);
+  document.querySelectorAll('.platform-btn').forEach(btn => {
+    const pid = btn.dataset.platform;
+    if (state.selectedPlatforms.includes(pid)) {
+      btn.classList.add('border-primary', 'bg-primary/10');
+      btn.classList.remove('dark:border-white/10', 'border-gray-200');
+    } else {
+      btn.classList.remove('border-primary', 'bg-primary/10');
+      btn.classList.add('dark:border-white/10', 'border-gray-200');
+    }
+  });
+}
+
+function updateCharCount() {
+  const len = document.getElementById('post-caption').value.length;
+  document.getElementById('char-count').textContent = `${len} / 2200`;
+}
+
+function handleMediaUpload(input) {
+  const preview = document.getElementById('media-preview');
+  Array.from(input.files).forEach(file => {
+    const div = document.createElement('div');
+    div.className = 'relative w-16 h-16 rounded-lg overflow-hidden border dark:border-white/10 border-gray-200';
+    if (file.type.startsWith('image/')) {
+      const img = document.createElement('img');
+      img.src = URL.createObjectURL(file);
+      img.className = 'w-full h-full object-cover';
+      div.appendChild(img);
+    } else {
+      div.innerHTML = '<div class="w-full h-full bg-white/5 flex items-center justify-center"><i class="fa-solid fa-video text-sm opacity-30"></i></div>';
+    }
+    const removeBtn = document.createElement('button');
+    removeBtn.className = 'absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-black/60 text-white flex items-center justify-center text-[10px] hover:bg-danger transition-colors';
+    removeBtn.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+    removeBtn.onclick = () => div.remove();
+    div.appendChild(removeBtn);
+    preview.appendChild(div);
+  });
+}
+
+function savePost() {
+  const title = document.getElementById('post-title').value.trim();
+  const caption = document.getElementById('post-caption').value.trim();
+  if (!title) { showToast('Please enter a post title', 'danger'); return; }
+  if (state.selectedPlatforms.length === 0) { showToast('Please select at least one platform', 'danger'); return; }
+
+  const statusVal = document.getElementById('post-status-select').value;
+  const dateVal = document.getElementById('post-date').value;
+  const timeVal = document.getElementById('post-time').value;
+
+  posts.unshift({
+    id: posts.length + 1,
+    title,
+    caption,
+    platforms: [...state.selectedPlatforms],
+    status: statusVal,
+    date: `${dateVal}T${timeVal || '10:00'}:00`,
+    hasMedia: document.getElementById('media-preview').children.length > 0
+  });
+
+  closeCreatePost();
+  showToast(`Post "${title}" created as ${statusVal}`, 'success');
+  // Refresh current view
+  renderView(state.currentView);
+}
+
+function openConnectAccount() {
+  const modal = document.getElementById('connect-account-modal');
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+  document.body.style.overflow = 'hidden';
+  document.getElementById('connect-platform-list').innerHTML = platforms.map(p => `
+    <button onclick="connectPlatform('${p.id}')" class="w-full flex items-center gap-3 p-3 rounded-xl border dark:border-white/10 border-gray-200 hover:border-primary/50 hover:bg-primary/5 transition-all">
+      <div class="w-10 h-10 rounded-xl ${p.bgColor} flex items-center justify-center"><i class="${p.icon} ${p.textColor} text-lg"></i></div>
+      <div class="text-left flex-1">
+        <div class="text-sm font-medium">Connect ${p.name}</div>
+        <div class="text-xs opacity-40">OAuth 2.0 secure connection</div>
+      </div>
+      <i class="fa-solid fa-arrow-right text-xs opacity-30"></i>
+    </button>
+  `).join('');
+}
+
+function closeConnectAccount() {
+  const modal = document.getElementById('connect-account-modal');
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+  document.body.style.overflow = '';
+}
+
+function connectPlatform(id) {
+  const pl = platforms.find(p => p.id === id);
+  closeConnectAccount();
+  showToast(`Connecting to ${pl.name}... OAuth flow initiated`, 'info');
+  setTimeout(() => {
+    showToast(`${pl.name} connected successfully`, 'success');
+    renderAccounts();
+  }, 2000);
+}
+
+// ============ NOTIFICATIONS ============
+function toggleNotifications() {
+  const panel = document.getElementById('notification-panel');
+  panel.classList.toggle('hidden');
+  if (!panel.classList.contains('hidden')) {
+    renderNotifications();
+  }
+}
+
+function renderNotifications() {
+  const typeIcons = { success: 'fa-check-circle text-success', warning: 'fa-exclamation-triangle text-warning', error: 'fa-times-circle text-danger', info: 'fa-info-circle text-primary' };
+  document.getElementById('notification-list').innerHTML = notifications.map(n => `
+    <div class="flex items-start gap-3 p-4 hover:bg-white/5 transition-colors border-b dark:border-white/5 border-gray-200 ${n.read ? 'opacity-50' : ''}">
+      <i class="fa-solid ${typeIcons[n.type]} mt-0.5"></i>
+      <div class="flex-1 min-w-0">
+        <p class="text-sm leading-relaxed">${n.text}</p>
+        <span class="text-xs opacity-30 mt-1 block">${n.time}</span>
+      </div>
+      ${!n.read ? '<span class="w-2 h-2 rounded-full bg-primary shrink-0 mt-2"></span>' : ''}
+    </div>
+  `).join('');
+}
+
+function markAllRead() {
+  notifications.forEach(n => n.read = true);
+  renderNotifications();
+  document.querySelector('.fa-bell + span')?.remove();
+  showToast('All notifications marked as read', 'success');
+}
+
+// Close notification panel on outside click
+document.addEventListener('click', (e) => {
+  const panel = document.getElementById('notification-panel');
+  if (!panel.classList.contains('hidden') && !e.target.closest('#notification-panel') && !e.target.closest('[onclick*="toggleNotifications"]')) {
+    panel.classList.add('hidden');
+  }
+});
+
+// ============ TOAST ============
+function showToast(message, type = 'info') {
+  const container = document.getElementById('toast-container');
+  const colors = { success: 'border-success bg-success/10', danger: 'border-danger bg-danger/10', warning: 'border-warning bg-warning/10', info: 'border-primary bg-primary/10' };
+  const icons = { success: 'fa-check-circle text-success', danger: 'fa-times-circle text-danger', warning: 'fa-exclamation-triangle text-warning', info: 'fa-info-circle text-primary' };
+
+  const toast = document.createElement('div');
+  toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl border-l-4 ${colors[type]} backdrop-blur-xl shadow-xl toast-enter`;
+  toast.innerHTML = `<i class="fa-solid ${icons[type]}"></i><span class="text-sm font-medium flex-1">${message}</span><button onclick="this.parentElement.remove()" class="opacity-40 hover:opacity-100"><i class="fa-solid fa-xmark text-xs"></i></button>`;
+  container.appendChild(toast);
+
+  setTimeout(() => {
+    toast.classList.remove('toast-enter');
+    toast.classList.add('toast-exit');
+    setTimeout(() => toast.remove(), 300);
+  }, 4000);
+}
+
+// ============ HELPERS ============
+function getPlatformIcon(id) {
+  const p = platforms.find(pl => pl.id === id);
+  return p ? p.icon : 'fa-solid fa-globe';
+}
+function getPlatformColor(id) {
+  const p = platforms.find(pl => pl.id === id);
+  return p ? p.color : '#64748B';
+}
+function formatDate(dateStr) {
+  const d = new Date(dateStr);
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' at ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+}
+function formatNumber(n) {
+  if (n >= 1000000) return (n / 1000000).toFixed(1) + 'M';

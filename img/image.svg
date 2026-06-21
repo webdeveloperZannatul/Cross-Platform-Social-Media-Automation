@@ -1,0 +1,11 @@
+<svg viewBox="0 0 300 60" class="w-full h-12" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="heroGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#2563EB" stop-opacity="0.3"></stop>
+                    <stop offset="100%" stop-color="#2563EB" stop-opacity="0"></stop>
+                  </linearGradient>
+                </defs>
+                <path d="M0,45 L50,35 L100,40 L150,20 L200,25 L250,10 L300,15 L300,60 L0,60 Z" fill="url(#heroGrad)"></path>
+                <polyline points="0,45 50,35 100,40 150,20 200,25 250,10 300,15" fill="none" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></polyline>
+                <circle cx="250" cy="10" r="4" fill="#2563EB" stroke="white" stroke-width="2"></circle>
+              </svg>
